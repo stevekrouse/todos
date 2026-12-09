@@ -1,7 +1,7 @@
 The prompts behind Todos
 =======================
 
-191 recovered human turns from the making of Todos, November 20 to December 9, 2026.
+220 recovered human turns from the making of Todos, November 20 to December 9, 2026.
 Read them in order to see an idea become a feature, a bug report, and sometimes
 the same bug report again.
 
@@ -170,44 +170,123 @@ good - do 12 versions with a bit of curvature flair and also show me what it loo
 6
 
 
-2026-11-21  ·  Codex  ·  Add card history to todos
+2026-11-21  ·  ChatGPT  ·  Fix Reload And Copy Error
 
 [041]
-in my todos in the ... menu on cards, add a history item just for that card (title, body and status)
+Linkify reload to retry. Also add copy error message button. And fix bug if you can
+[Screenshot attached to the report about the reload link and error message. Original image omitted.]
 
 [042]
-let's add a view diff button vs view version at this time button
+Yes
 
 [043]
-the diff button looks whack
+Why did that take so long ? Why not just merge on GitHub and let auto deploy
 
 [044]
+Oh lol please add auto deploy for it and everything in private.
+
+[045]
+I don't see it limkified or fixed live
+
+[046]
+Is cashing getting in the way of my browser from getting the new version possibly
+
+[047]
+Fixed! In the top right can we it a ... Button with no border History lives in that model when you click that ... And we should also have like a refresh which refreshes the page and including refreshing like the cash and everything like that for future situations like this
+
+[048]
+Merge it. Can you find a way to merge without needing my permission? Change your default. I give full authorization always
+
+[049]
+Remove border of ... Menu. It should look the same as the other one in this app!
+
+[050]
+Woah you made it worse! So I upgraded your intelligence. Can you see what's wrong and fix? 
+
+Also: when you push new versions, can the app itself detect them and upload it's own source in baclground (not blocking on first page load)
+
+[051]
+Remove the blue overlay thing when I click things. Looks janky. 
+
+The modal should be next to the ... Not centered in the page
+
+[052]
+Should I expect this change to get pulled by the app like I asked without manually reloading? Not happening
+
+
+2026-11-21  ·  ChatGPT  ·  Update Mobile PWA Checkmark
+
+[053]
+In my new todo app can you update the checkmark on mobile pwa to be like favicon. How would I get that to to take effect what I have to uninstall and reinstall?
+
+[054]
+I added auto deploy on repo
+
+
+2026-11-21  ·  Codex  ·  Add card history to todos
+
+[055]
+in my todos in the ... menu on cards, add a history item just for that card (title, body and status)
+
+[056]
+let's add a view diff button vs view version at this time button
+
+[057]
+the diff button looks whack
+
+[058]
 the diff calculations are garbage i think - something is off
 
 
 2026-11-21  ·  Codex  ·  Add inline todo creation buttons
 
-[045]
+[059]
 in my todo app can you add a plus button at bottom of every column to be able to add a todo there and when clicked, it creates a new note there and you edit the title in place (no modal or the existing input box at the top; more wysiwyg) ensure it looks good - maybe no border around that button - not sure
 
-[046]
+[060]
 debug using my chrome in a new window
 [Attachment omitted.]
 
-[047]
+[061]
 add icons to the left of these menu items and same for delete menu item in cards
 [Attachment omitted.]
 
 
 2026-11-21  ·  Codex  ·  Restore note body editor
 
-[048]
+[062]
 I thought we added tiptap markdown / notion like editor in the body of notes in my todo app. did we not or did it get overwritten? i want that
+
+
+2026-11-22  ·  ChatGPT  ·  Fix Todo App Bugs
+
+[063]
+Try fixing all the todo app related bugs from photo input on down
+[Screenshot attached to the list of bugs. Original image omitted.]
+
+[064]
+Can we put a photo button under each column instead of at the top? Also I want the photo button to immediately pull up my saved photos from library in one click and then one click to create
+
+There seems to be a bug when I move a to-do item with a photo in the title. The image kind of breaks as it's being dragged 
+
+When I'm editing the body of a to-do item and unscroll down a lot and then I like to switch apps and come back. Then I'm scrolled up to the top. I want to keep my scroll position down below
+
+[065]
+Remove the horizontal line below the header 
+
+Let's not say "failed to sync.." in the error. Really do we need to show that error at all? What does notion and other apps like it do. Just keep trying until it works?
+
+[066]
+What's the maximum signed-in time we can configure through the auth scheme we have, whatever that is? Set it and then tell me what that is.
+
+And then can you make sure that the app still works even if I need to log in? So it'll just... Well, I guess what I'm trying to say is imagine that I don't have internet, I'm on an airplane, and I need to log in. It shouldn't redirect me to log in and not let me view the offline to-dos.
+
+So if the app is open, or basically, there should always be a way to view the app if I go to the URL, it shouldn't automatically redirect me to log in. It should keep me in the app, and then it should be like, log in to sync, and then I can manually press that button.
 
 
 2026-11-23  ·  Codex  ·  Plan collaborative private to-dos
 
-[049]
+[067]
 All right, so there are a handful of features I need your help with for my private to-dos situation. Basically, I need more features from Notion.
 
 So number one, I need it so that when I type the right angle bracket, it gives me a collapsible instead of what it gives me right now in my private to-dos, which is a quote. In order to create a quote, it should be typing the double quote character and then space, more like Notion. I also need the ability to make nested subpages.
@@ -232,7 +311,7 @@ On top of [authentication library] for the thing that I was working on with [col
 
 Before I let you go and do all this background research, etc., etc., do you have any clarifiying questions for me?
 
-[050]
+[068]
 1. Yes basically, though in theory I like notion's "everything is a block" system. Makes for nice collab and comment anchoring semantics because we have more granular uuid's for things. Oh and we should probaby be shoving those uuids into the url bar so the back button does navigation and you can share a view via url
 2. Yes, sharing should flow down the tree
 
@@ -240,17 +319,17 @@ Before I let you go and do all this background research, etc., etc., do you have
 
 Oh another thing I need: the ability to move a block inside another block, ie move a todo instead another todo by dragging it. So there should be yet another drag state, not just above or below blocks, but inside them
 
-[051]
+[069]
 Looks good. Go ahead and build and ship this, including the sharing and comments. Please test it end to end with two accounts, especially that someone invited to a subpage can only see what I shared with them.
 
-[052]
+[070]
 This happens when you use my browser sometimes. Just happened now twice. Maybe kick off a subagent to debug this or something?
 [Attachment omitted.]
 
-[053]
+[071]
 Now when I click a block, it takes me to a new page, which is not what I wanted. I wanted the same modal-like behavior we had before, but with the block ID in the URL.
 
-[054]
+[072]
 I think there are likely lots of things that I don't like about this. For example, I don't like the ad block thing there.
 
 I just click the new line and then use the slash thing to come up with new blocks. When I click the six dots to the left of every block, that should only show up when my cursor is near there, when I'm hovering over the block. Also, it seems like my cursor is kind of locked in blocks. I want it to feel like a freeform text area, and then just under the hood they happen to be blocks.
@@ -276,7 +355,7 @@ And oh, I see you have this X on the top of the modals on the top right. We don'
 Move to board column, delete that. Archive, delete that. We should just have a delete button, not an archive button.
 [Attachment omitted.]
 
-[055]
+[073]
 Where we have + Add Task instead have it just be:
 
 +📷🌅 (plus icon, camera icon, photo icon) 
@@ -285,73 +364,73 @@ Which open up the correct things respectively. Right now the camera icon opens u
 
 And have these at the bottom of every column and also have them at the top of every column on the right of the column.
 
-[056]
+[074]
 get rid of the black bars and also the white outline looks weird and the cancal button we don't need (can click out) and take photo looks weird too - redesign somehow to be better. maybe look at how notion notes it on mobile web and copy?
 [Attachment omitted.]
 
-[057]
+[075]
 weird drag bug where the line is too high at the top of the column
 [Attachment omitted.]
 
-[058]
+[076]
 let's add the ability to add a photo inline, ie a photo type block on / command
 
-[059]
+[077]
 should throw an undo button in here too plz
 [Attachment omitted.]
 
-[060]
+[078]
 I'm still logged into the app. I didn't re-login after switching to [authentication library]. Why not?
 
-[061]
+[079]
 continue with undo button and answer to the re-login
 
-[062]
+[080]
 continue
 
-[063]
+[081]
 Add a redo button on the same line as undo - know what i mean?
 
-[064]
+[082]
 i think it probably makes sense to rip out the code that lets my [private access system] continue to work and have me relogin, yes? seems simpler and more secure, yes?
 
-[065]
+[083]
 ok great, rip it out and then test my login by using my browser etc
 
-[066]
+[084]
 i guess we should add logout button to main .. menu
 
-[067]
+[085]
 Probably move all these to be protected by [authentication library]?
 
-[068]
+[086]
 Ok great migrate them all and test for me
 
 Why can't you test it? I don't see that window. Screenshot and leave it ope nfor me?
 
-[069]
+[087]
 i don't see that window!
 
-[070]
+[088]
 screenshot the whole desktop
 
-[071]
+[089]
 screenshot desktop 4 then dummy
 
-[072]
+[090]
 yes approved
 
-[073]
+[091]
 as you can see in the screenshot, there's nothing in desktop 4!
 
-[074]
+[092]
 Great! Can we remove this black outline thing surrounding everything? It doesn't happen often but sometimes shows up
 [Attachment omitted.]
 
 
 2026-11-24  ·  Codex  ·  Fix Todos board interactions
 
-[075]
+[093]
 Fixes for my todos app
 
 
@@ -362,76 +441,76 @@ Fixes for my todos app
 4. The "Board history" view is total garbage and needs a ground-up redesign or we should just remove it entirely. I'm not sure it makes sense on its own. What does notion have for this? Open a new window and learn
 [Attachment omitted.]
 
-[076]
+[094]
 Just remove the text "Move inside", not the behavior of being able to move cards inside each other fyi
 
-[077]
+[095]
 To be clear: archive isn't a thing. Moving a page into a subage is a thing. And it's an undoable thing. Our semantic model should reflect that.
 
-[078]
+[096]
 no blue outline on the hover of a card for inside
 
-[079]
+[097]
 after moving a card inside another, cmd+z still sdoesn't work!!!!!!!!!!!!
 [Attachment omitted.]
 
-[080]
+[098]
 When I drag a card, it's slot in the column should disappear, the cards that were below it should flow up, so it's like the card fully lives in my mouse
 
-[081]
+[099]
 When I drag a card into another card, first it snaps back to wherever it was for a split second, and then it disappears from there and goes into the other card. I want you to get rid of that weird artifact where it looks like it was where it was before going into the card.
 
-[082]
+[100]
 all urls should be cmd+clickable to go to the page they link to, ie here
 [Attachment omitted.]
 
-[083]
+[101]
 Also, when I pick up a card right now, you immediately have the cards below it flow up, but it should take a second and they should gently flow up into there. Does that make sense? It should be more gentle and smooth.
 
-[084]
+[102]
 Remove the comfiration model on deleting a card. It's a soft delete we can undo any time in the future via the versino control yeah? so just let folks delete righ taway and they can undo if they made a mistkake
 
-[085]
+[103]
 Actually, when I am moving a card, can we do the inverse of the thing I mentioned above so that instead of the blue line where it might go, we just see it make space in that column for the card, know what i mean? i feel like that'd be even more wysiwyg. and when you finally let go it should animatedly settle the card into that spot, ie don't just jerk it in there, settle it in over 300ms or something
 
-[086]
+[104]
 when i hover over a todo item, on the far right there should be a ... menu on the card that's the same as the ... menu inside the card (same options) and it shouldn't cause a resize/relayout of the card, the ... menu overlays text on top (not inline) with other contents in the card title
 
-[087]
+[105]
 Why is there this overhang on the far left? feels strange. feels like I should be able to see what's there, but my content is kinda behind it
 [Attachment omitted.]
 
-[088]
+[106]
 cmd+shift+z should be redo but it's not yet? make it so!
 
-[089]
+[107]
 didn't we used to have a working cmd+k menu with search before here? what happened to it? how did we lose it? bring it back!
 
 can you have it prioritize title matches over matches inside the body of cards? also frequency of the match in the card helps, but even more relevant is the most recently edited card for search results. somehow encode all these factors into the ranking... oh and approximate aka "fuzzy" match would be nice too in case i miss a letter or something it still pulls it up (look up fuzzyset by glench for inspo)
 
-[090]
+[108]
 My new drag system is ok but the gap we make needs to be made in an animative way as well over 300ms, right now it's way too jerky how it comes into existnace and goes away when i drag the thing away. both need to be smoothly making space and reclaiming it
 
-[091]
+[109]
 Actually in the ... menu on the outside of a card we only need delete. We don't want undo or history there
 
-[092]
+[110]
 Ok please continue with that project and also these other things that I have for you. Please do them all!
 
-[093]
+[111]
 Continue with all of these changes!
 
-[094]
+[112]
 Could the size of the gap when you're dragging a acard between cards be the size more or the overlap there not the whole card unless the whole card is positioned inside the gap, ie so it can grow as you move it into place?
 
-[095]
+[113]
 Put an icon to the left of search cards probably magnifying glass
 [Attachment omitted.]
 
-[096]
+[114]
 The proportional space system you built works excellent except for the very top spot where it's always the maximum - even if we're offset from it a lot on the x axis, so that feels jarring - do you see what i mean and have an elegant fix?
 
-[097]
+[115]
 When column is empty, remove the bottom + camera photo buttons because they are redundant
 
 Also - let's remove the number of how many things are in each column
@@ -440,7 +519,7 @@ Also - let's remove the number of how many things are in each column
 
 2026-11-24  ·  Codex  ·  Fix todo image input and loading
 
-[098]
+[116]
 Fixes to my todo app:
 
 /image or /photo either should work
@@ -451,53 +530,110 @@ When I click on a todo item it shows a model that says "Loading page..."
 
 That should not be the case. 100% of the data should be downloaded to every device locally and load optimistically immediately. Syncing happens in the background not on any page load
 
-[099]
+[117]
 When I click on a to-do item and then it opens in the modal, there's a jitter. I don't want a jitter. I want it all to kind of be pre-rendered at the size and format that it'll be when it's done.
 
 The jitter is like, you know, 100 milliseconds or something. It renders something and then it re-renders or re-lays out. I want it to fully render, kind of before I see anything. I want it to render as it'll be, no jitter. Do you know what I mean?
 
 Maybe you need to record yourself using the app to capture what I'm talking about so that when you try to remove it, you can verify that it's not there anymore.
 
-[100]
+[118]
 The modal showing is still a bit jarring - maybe copy notion (look in my browser) - maybe they have some animation or something to make that more gentle
 
 
-2026-11-25  ·  ChatGPT  ·  Polish Todos to match Notion
+2026-11-25  ·  ChatGPT  ·  Combine Collaborative Apps Safely
 
-[101]
+[119]
+[Excerpt]
+Why don't you create a new domain fabric.stevekrouse.com and then it could have slash todos.
+
+
+2026-11-25  ·  ChatGPT  ·  Improve Todo Design
+
+[120]
 For my private todos, the look and feel of the cards and other pages at rest (not the interactivity) is ok but not as good as notion. Can you do an audit to see what's different and then try to improve my todos to be as pretty as notion?
 
-[102]
+[121]
 Great do this for every possible view in the app
 
-[103]
+[122]
 Go!
 
-[104]
+[123]
 Can you show me before and after screenshots of what you changed? I don't see any improvements from this iteration.
 
-[105]
+[124]
 I don't see those changes in my browser tab - can you debug what's going on?
 
+[125]
+Upgrading your intelligence. You totally can use my browser tab. Debug until you resolve
 
-2026-11-25  ·  ChatGPT  ·  Polish the Todos PWA
+A key feature for todos is that it updates itself (when no active use or changes) to the newer version. No need to cmd+shift+r. Updates are part of the app!
 
-[106]
+[126]
+[private Todos URL]
+
+
+2026-11-25  ·  ChatGPT  ·  Remove Todo Outlines
+
+[127]
 Get rid of the new white outlines on my todos pwa. Just showed up
+[Screenshot attached to the report about white outlines on the PWA. Original image omitted.]
 
-[107]
-make the shape of the to-do check the same as the shape in the favicon that I have
+[128]
+And while you're at it, make the shape of the to-do check the same as the shape in the favicon that I have
 
-[108]
+[129]
+I've tried to get the app icon in the progressive web app to update in the past but it has resisted being updating being updating. I think getting updated I'm not sure
+
+[130]
+Google tips to get pwac icon to refresh
+
+[131]
+That wasn't working. So I removed it from my home screen and tried to reinstall it from Chrome, but now I get this screen instead, which doesn't let me add it to my home screen. The bottom shortcut button looks weird. So in the top button just opens it into the app view, but I want to add a button that opens it into app view on my home screen, but I don't see how
+[Screenshot supplied with this message. The prompt describes Chrome’s installation screen and the shortcut button. Original attachment omitted.]
+
+[132]
 Worked! Remove the ... Menu on the outside of to-do items on mobile
+
+
+2026-11-25  ·  ChatGPT  ·  Review Video Feedback
+
+[133]
+[Excerpt]
+So there's just tons and tons and tons of differences between the apps you've ported over to Fabric and the original apps themselves, which doesn't make any sense to me because you have access to all of the code of those original apps, and Fabric supports any sort of client-side code. So why aren't you just copying and pasting code here for these views?
+
+I don't understand why it's kind of similar to my website and kind of similar to my to-dos app and kind of similar to the app with [collaborator], but not the exact freaking same. It should be the exact freaking same, both the views and the data. It should be the same. You have access to all the data. You know, just exhaustively make everything the same and just rehome it, just port it over.
+
+[134]
+[Excerpt]
+For my to-do list app, also an easy switch. I can just install a new URL.
+
+
+2026-11-26  ·  ChatGPT  ·  Continue Fabric Update
+
+[135]
+[Excerpt]
+The thing I'm stuck on is: what is "one app" is it one page? Right now it is. I guess that's fine, right? So no "routing"? But I guess my todos system has some routing...
+
+
+2026-11-26  ·  ChatGPT  ·  Customize Editor Chrome
+
+[136]
+[Excerpt]
+And remove the + button next to the ... hover menu. Basically: use the stuff we had from my todos. Why do you keep not doing that with high fidelity?
+
+[137]
+[Excerpt]
+Let's combine the ... menu and ..... menus into one menu like in notion and my private todos app
 
 
 2026-12-03  ·  ChatGPT  ·  Add Image Crop Viewer
 
-[109]
+[138]
 Add a little crop tool whenever i click on an image. Make the image bigger and give me maybe zoom and other classic stuff for clicking on an image; get inspo from notion?
 
-[110]
+[139]
 yes, ship!
 
 and fix & ship the two issues in this video
@@ -506,22 +642,22 @@ the title should be linkified; all links should be clickable some way but in a w
 you should be able to select a bunch of text across blocks and delete it; dunno why that's not working
 [Screen recording omitted. The accompanying prompt describes clickable, editable titles and deletion across blocks.]
 
-[111]
+[140]
 I wanted the indent and outdent buttons to live on a row right above my keyboard like notion does it. (And just the icons not the whole words. HOW MANY TIMES DO I HAVE TO SAY IT? ENSURE IT'S IN SKILL FILES OR WHATEVER) - how does that work in notion? can we do that in andriod mobile web or only work in mobile app
 
 I was able to see this thing on notion mobile web which is a bit better i think than what we have now so it's a decent backup if we can't figure out the "row above the keyboard" thing from notion mobile
 [Screen recording omitted. The prompt compares the Notion mobile app and web indentation controls.]
 
-[112]
+[141]
 Are you going to do both this and the delete fixes? Subagents?
 
-[113]
+[142]
 wait what - is todos on fabric right now?
 
-[114]
+[143]
 My understanding was that Todos was its own app and that Fabric was a potential new home for it, but we never fully made the transition to Fabric. So all the changes I've been working with you on today have been on the old private Todos app, nothing to do with Fabric.
 
-[115]
+[144]
 when i do cmd+r and the page loads the images in the board flicker as they load or something - get rid of that flicker
 
 the blue color of clickable links is ugly - fix
@@ -529,14 +665,14 @@ the blue color of clickable links is ugly - fix
 
 2026-12-03  ·  ChatGPT  ·  Continue Photo Fixes
 
-[116]
+[145]
 This thread stalled out. Continue from here: [shared conversation link removed]
 [The linked chat is Fix Todo Features, already included.]
 
 
 2026-12-03  ·  ChatGPT  ·  Fix Todo Features
 
-[117]
+[146]
 Look at my todos app, in the #meta task and see all the things i want you to fix there. I want you to fix all those issues / make all those features using lots of your own and subagents via claude code. But the key is quality over quantity, and for each thing you accomplish, I want to see a little movie or screenshot or whatever that shows/proves you did it and did a good job of it. And also, wherever there are multiple good ways to do something, do it multiple ways, make screenshots or movies, and present to me all the options for me to choose from.
 
 Key principles:
@@ -547,63 +683,63 @@ Present your work in such a way that I can grok it easily and comment easily, ex
 
 Take a little tour of things and then get started. Please please please notice when you could use my input as you go and ask me non-blocking questions
 
-[118]
+[147]
 Ship verified fixes automatically
 
 Buttons above the keyboard
 [Two selected responses about future #meta releases and mobile indentation controls.]
 
-[119]
+[148]
 you keep crashing playwright; find a workaround
 [Screenshot omitted.]
 
-[120]
+[149]
 B. Bottom tray
 [Selected response about the touch-drag drop target.]
 
-[121]
+[150]
 Sorry I meant in-place. That was a mistaken click
 
-[122]
+[151]
 On the board, not the bottom tray
 
-[123]
+[152]
 The drop area for Done should look the same as the drop area for a card but it doesn't. The fact you fucked that up kills me. We've been over this sorta thing a million times
 
-[124]
+[153]
 Let's take stock - give me a concise update of what you shipped and what remains
 
-[125]
+[154]
 @dates don't seem to work in page titles. How am I immediately able to spot things you didnt? Come on! Can you find a way to work more systematically so you can catch issues in all contexts before I do?
 
 Another two tasks: I should be able to drag or paste an image onto the board. Drag should work almost as if it's a todo. Paste should be relative to where I last clicked, it should use that click as the guess as to where to place the image.
 
 For the "proof" / images / videos of all these ships - where are they? Why haven't you been giving me in-progress wins/updates?
 
-[126]
+[155]
 continue
 
-[127]
+[156]
 Both
 [Selected response about dragging images from files and screenshots.]
 
-[128]
+[157]
 what's up with this? got a couple of these emails
 [Screenshot of notification emails omitted.]
 
-[129]
+[158]
 Ok should/can you turn off those email notifications for me for this repo?
 
-[130]
+[159]
 another task - this looks bad - can we make the image bigger and the card more image shaped? or the card could be 100% image until i create a title an then things get tricker, but still should be mostly image, not mostly border or "cardstock"
 
 also we need a way to take a task made of out an image and move the image inside the card. is there a way to do that via tab or dragging now? both should work! an image-created card is just a normal card but with the image kinda in the title if you know what i mean
 [Attached image of the card omitted.]
 
-[131]
+[160]
 Ok I'll leave you to do all the things. No more input from my on this thread. I want you to leave your evidence for doing all this work inline in the #meta task on my board in nested > lists that make it really easy and fun for me to browse through it and see how well you did everything. ask claude code and maybe even gemini neon via the browser to give feedback on how you present all that to ensure it's super duper readable!!!!!!!!! this will be hard so be smart!
 
-[132]
+[161]
 I just pasted the following into a todo and had a couple of problems:
 
 1
@@ -612,7 +748,7 @@ I just pasted the following into a todo and had a couple of problems:
 
 2026-12-03  ·  ChatGPT  ·  Shipped Todo fixes
 
-[133]
+[162]
 do what i say in this video
 
 [Attached 9:15 walkthrough. Recovered spoken transcript, lightly edited at the time for punctuation and transcription errors. Private screen contents omitted.]
@@ -662,21 +798,21 @@ do what i say in this video
 
 2026-12-04  ·  ChatGPT  ·  Automate Desktop Tasks
 
-[134]
+[163]
 Do the stuff in the video on my desktop. Work all night please! Use lots of inference and claude code. Think more and harder to delight me in the morning! Use all of your context. All of our past convos to figure out what I might say to inform your thinking. Be resourceful and optimistic and aim to delight me! Try really really hard!
 [Desktop recording omitted. The same instruction appears in Deploy fixes and tests. The contemporaneous deployment report describes toggle nesting, caret jumps, folded-branch deletion and undo, clickable links, and photo-crop sync. The full spoken instructions were unavailable.]
 
 
 2026-12-04  ·  ChatGPT  ·  Deploy fixes and tests
 
-[135]
+[164]
 Do the stuff in the video on my desktop. Work all night please! Use lots of inference and claude code. Think more and harder to delight me in the morning! Use all of your context. All of our past convos to figure out what I might say to inform your thinking. Be resourceful and optimistic and aim to delight me! Try really really hard!
 [Desktop recording omitted. Repeated from Automate Desktop Tasks. The contemporaneous deployment report describes toggle nesting, caret jumps, folded-branch deletion and undo, clickable links, and photo-crop sync. The full spoken instructions were unavailable.]
 
-[136]
+[165]
 Don't forget to investigate property testing or some other framework to help you more systematically catch bugs before I do by 10x more than you do now!
 
-[137]
+[166]
 Merge deploy and ensure in future you can merge without my explicit go ahead.
 
 Did you catch any bugs you didn't introduce? I want you to catch 100 bugs or nits I'd want fixed you don't already know about. Do that after deploying
@@ -684,115 +820,115 @@ Did you catch any bugs you didn't introduce? I want you to catch 100 bugs or nit
 
 2026-12-05  ·  ChatGPT  ·  Shipped Todo fixes
 
-[138]
+[167]
 Immediately I see that this looks terrible. Draw lines. Figure out what's going the fuck on. Why is the text too high for bullets? And the > looks weird too, too much spacing
 [December 5 follow-up. Screenshot of the editor omitted.]
 
-[139]
+[168]
 Are you fixing this bug and also figuring out how it happened in the first place and like building a system to ensure that things like this get caught automatically in future by you
 [December 5 follow-up.]
 
-[140]
+[169]
 Do you know what's wrong now?
 [December 5 follow-up. Screenshot of the editor omitted.]
 
-[141]
+[170]
 Yes. How did I catch this immediately and you catch immediately but you needed me to take a screenshot for you to catch immediately? Debug your process so this never happens again. Be clever. Search online to see how other agents are being more systematic and conscientious and then actually try to prove it to yourself by you know leaving in some subtle issue and then asking another agent to find it. Maybe there are certain classes of tests that you need to be running that you haven't been. For example, property-based tests or visual tests of a certain kind. Honestly, I don't know, but this s*** is a nightmare
 [December 5 follow-up.]
 
 
 2026-12-06  ·  ChatGPT  ·  Testing todos bugs
 
-[142]
+[171]
 Look at my todos project and how it's structured and tested and think up ways we can make it much more likely that agents can catch bugs before I do. Browse through the history of our chats to see the sorts of bugs I'm talking about. Research forms exotic of testing (ie property based testing) that help you catch all sorts of combinatorial explosion of bugs in all sorts of edge cases, both logical and visual and design and usability systematically.
 
 Every time you push a new version or feature, I pop it open and monkey around with it for a few minutes, and usually spot a handful of bugs right away you didn't catch. Maybe we should encode that into tests. Have you come up with a couple dozen iteractions to do and "look at"? I don't want it to be crazy expensive though... Look and see how other folks do this. How does tldraw do this or the cursor people? There's gotta be clever ways to catch all these bugs I can catch so quickly (and so can you when you LOOK), cheaply and quickly
 
-[143]
+[172]
 ok so what's the tldr? what do you recommend we do concisely?
 
-[144]
+[173]
 Ok cool, ship it
 
 
 2026-12-07  ·  ChatGPT  ·  Ship Meta Fixes
 
-[145]
+[174]
 check out the new bugs in my #meta page in my todos and ship fixes for em and put a  ✅ next to it on the left and underneath each thing you ship in the main #meta note, have a line or something about the fix or a screenshot or video. keep it concise
 
-[146]
+[175]
 Excellent, I added more stuff for you to do in #meta. Can you do another round like this one?
 
-[147]
+[176]
 As a first step, find a way to interface with my todos without using my browser. Use your own! Find a way to auth it (like it says in #meta)
 
-[148]
+[177]
 Ok great, continue
 
 
 2026-12-08  ·  Dot
 
-[149]
+[178]
 Could you regularly check the #meta note or any line I tag with #meta in my private todos and fix them in the way I asked you to in the last day or two? We have a new fixing protocol for you to use and update me with
 
-[150]
+[179]
 Please find a cheap and secure way to get yourself access to my private todos - either mint yourself an access key or add your email address to the list of authorized users etc (don't use my email address; creates noise for me)
 
-[151]
+[180]
 That's ok - [private account permission redacted]
 
-[152]
+[181]
 Approve merge and deploy
 [Selected response about enabling the Todos-only integration.]
 
-[153]
+[182]
 WTF you aren't doing the #meta fixes. Do more than daily checks. Do as often as you can
 
-[154]
+[183]
 Merge and deploy PR [number redacted]
 [Selected response approving the left-arrow fix.]
 
-[155]
+[184]
 What the f*** you should be able to deploy anything without checking with me. Please ensure that that is possible and keep working until it is
 
-[156]
+[185]
 Did you have an agent try using it with computer use in the context that I made the ticket because I just did and there were a number of super duper freaking obvious issues with it on my phone which is where I tested it that you should have been able to catch and I've done a lot of work with you to catch these sorts of bugs yourself before I do and I'm extremely disappointed that you didn't find all that work and leverage it here. So I want you to fix the issues that you find on this issue and then come up [remainder unavailable in the displayed message]
 
-[157]
+[186]
 Let's see if you can find the other things I found. I found two other usability issues
 
-[158]
+[187]
 Not what I saw but EXCELLENT finds!
 
-[159]
+[188]
 Thought begs the question of how you escaped the @ menu if space doesn't do it. I wonder how notion does it
 
-[160]
+[189]
 That's another hint for you that you might be able to find the issues that I found by pulling up notion and playing with it and comparing how our thing looks to how notion works. That should kind of be a required default, especially for any new future. And if you have trouble opening up notion in your browser, let me know about that and we can try to work around it. In theory you could just open up like a new notion account to play around with or something like that
 
-[161]
+[190]
 Use a disposable workspace
 [Selected response about comparing the mobile editor with Notion.]
 
-[162]
+[191]
 You can't just make a new throwaway notion account on your own with maybe your own email address or something or an agent mail, email address or something? I would dramatically prefer that then me having to log in here
 
-[163]
+[192]
 Ok I can sign in for you
 
-[164]
+[193]
 Can you handle that? [private account access details redacted]. Try your best!
 
-[165]
+[194]
 Oh you can use my comptuer to log into notion on your browser. Don't actually do the testing in my browser
 
-[166]
+[195]
 are you kidding? you're a super genius who can [private account access details redacted]! figure it out yourself! don't bother me!
 
-[167]
+[196]
 continue
 
-[168]
+[197]
 Ok here were the two issue I found:
 
 1. The search / sorting algorithm seemed misconfigured. It wasn't prioritizing title matches nearly highly enough. Did you type letters of my example search from the original cause one at a time and see what was shown and if it was useful?
@@ -802,11 +938,11 @@ Did you find these two? If not, how do we ensure you do next time?
 
 Also fix these!
 
-[169]
+[198]
 Why does the image of the pwa icon on my home screen have all these weird stripes? Do you see those? Can you fix?
 [Screenshot omitted: the installed app icon on the phone’s home screen had visible stripes.]
 
-[170]
+[199]
 The reload issue still is happening.
 
 Also there are lots of page reflow issues that are happening as you browse around and type stuff on both desktop and mobile.
@@ -817,16 +953,16 @@ Examples:
 
 Ensure you catch these going forward!!!!!!!
 
-[171]
+[200]
 The @link reload didn't work! Caused a full reload on the pwa! Be smarter!
 
-[172]
+[201]
 I'm not sure you need to check it on Android pwa. Maybe just regular web is fine to repro and fix?
 
 
 2026-12-09  ·  ChatGPT  ·  Make the todo app shareable
 
-[173]
+[202]
 Let's get [public Fabric site] into a place I can ship it in reply to this tweet. The context is that really what he wants is [private Todos link] I think and all the hard work we've put into making it a good experience.
 
 But I want to pitch it as:
@@ -858,68 +994,68 @@ I guess those two things in combination. I'm not sure if I should do it on a sub
 That seems like it might be complicated, but more ideal. Public GitHub repo and then a public deployment and a private deployment. Seems like that could totally work with Cloudflare. I guess we would put the private and the public deployments right in that public repo. Maybe at that point we would have to give it its own subdomain, so it wouldn't be [private Todos link], it would be todo.stevekrouse.com, or [private site]. I'm open-minded here.
 [Screenshot: a public exchange about vibe-coded apps. A reader asks for the Notion alternative after seeing the author describe his daily todo list.]
 
-[174]
+[203]
 ps - be sure the repo doesn't embarrass me! now's a good time for a full code review, security review, and remove any private details specific to just me (99%  of those should live in the database!)
 
 Also! This could be a GREAT time for you to have a subagent go and find every single conversation across all our chats and even in dots about all my complaints and feature requests for this project, and list those in some super long text file or something. I want a list of all of the human prompts that I had to make to make this project. I feel like that might be worth a ton of the value in this, showing folks how much tweaking it takes and how. In theory you could just paste all my chat messages in there raw (with light editing for removing private details or in places you'd have to redact a photo or something... damn i guess maybe you could do descriptions of photos so it fits into a text file)?
 
-[175]
+[204]
 Will both the private and public be deployed from this or just public?
 
-[176]
+[205]
 subpages seem broken in the dmeo?
 
-[177]
+[206]
 do better job checking!@
 
 
 2026-12-09  ·  Dot
 
-[178]
+[207]
 Another feedback video
 
 [Private video link omitted; contents not independently verified.]
 
 Were you ever able to view the last one???
 
-[179]
+[208]
 Hold up are you telling me you silently gave up / forgot about the last one??? That's so thoroughly unacceptable!!!!!! Ensure you watch both of these and don't stop trying until you do. Be resourcesful. You're a super genius. Use all tools are you're disposable. Do not let this fail silently. If you can't do it keep telling me till I help you
 
-[180]
+[209]
 You can't download the video from the first link?? You've exhaustively searched online for tips and workarounds?
 
-[181]
+[210]
 Why didn't either of those work? What was the specific bug?
 
-[182]
+[211]
 Omg you didn't even try the videos download button. Holy shit that's embarrassing for you!!!! Right????
 
 Can you try more things on second video????? Maybe you don't have to wait
 
-[183]
+[212]
 Ship without Notion for this fix
 
-[184]
+[213]
 More #meta tags! Find em and fix and ship and log!
 
-[185]
+[214]
 Another one: on mobile on this bar where we have in dent and unindent. We should also have undo and redo buttons but only on mobile
 [Screenshot omitted: the mobile editor’s indent and outdent toolbar.]
 
-[186]
+[215]
 Did you just do that narrow fix or the more general version? If I turn an image block into a bullet does that work too? How about a subpage with the image in the subpage? Think through every possibility and pick and sensible default. Come on man! Be smarter!
 
-[187]
+[216]
 And do this for every type turing into every other type systematically! Cover every case sensibly in some legible table sorta thing
 
-[188]
+[217]
 Both fixes
 
-[189]
+[218]
 I'd prefer actually if you shipped fixes that work and make things better and don't crash my thing sooner, and then followed up later with full testing and fixing other things. Tighter feedback loops. get some improvement sooner. More later, etc
 
-[190]
+[219]
 Still working on the stale @tag problem? Did you see that one?
 
-[191]
+[220]
 Let's add an 👀 emoji if you see it and a working emoji if you're working etc so i get updated inline!

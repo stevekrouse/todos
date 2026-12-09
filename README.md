@@ -6,6 +6,8 @@ My daily todo list grew into a little Notion-style block editor. Drag cards betw
 
 [Read the prompts behind Todos](PROMPTS.txt), from the first Kanban sketch through the bug reports, screen recordings and requests to try again.
 
+![A Shopping list subpage with four checklist items, opened over the sample board.](docs/shopping-list.png)
+
 ## Run your own
 
 Use Node 24 or later.
