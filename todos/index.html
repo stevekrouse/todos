@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Todos</title>
+<link rel="icon" type="image/svg+xml" href="/todos/favicon.svg?v=4">
+<link rel="manifest" href="/todos/manifest.webmanifest">
+<link rel="stylesheet" href="/todos/board.css">
+<script type="module" src="/todos/app.js"></script>
+<meta name="description" content="An editable todo board with nested pages, checklists, and offline editing.">
+<meta property="og:title" content="Todos">
+<meta property="og:description" content="An editable todo board with nested pages, checklists, and offline editing.">
+<style>
+  .demo-note { margin: .2rem 0 .9rem; color: var(--muted); font-size: .8125rem; }
+  .demo-note a { color: inherit; text-underline-offset: .16em; }
+  .capture-only .demo-note { display: none; }
+</style>
+</head>
+<body>
+<main id="workspace" hidden>
+<header><h1>Todos</h1><div class="tools"><span id="status" role="status"></span><a id="open-board" href="/todos/">Open board</a><button id="board-actions" class="dots-trigger" type="button" aria-label="Board options" aria-haspopup="dialog" aria-controls="board-menu"><span aria-hidden="true">•••</span></button></div></header>
+<p class="demo-note">This browser has its own board. Open a card to edit it. <a href="https://github.com/stevekrouse/todos">Source on GitHub</a></p>
+<form id="capture">
+  <textarea id="title" rows="1" required maxlength="500" aria-label="Task title" placeholder="Add a task…"></textarea>
+  <button class="primary" disabled data-icon="plus" aria-label="Add to Triage" title="Add to Triage"></button>
+  <button id="camera-action" class="photo-trigger" data-icon="camera" type="button" aria-label="Take photo for Triage" title="Take photo for Triage" disabled></button>
+  <button id="photo-action" class="photo-trigger" data-icon="image" type="button" aria-label="Choose photo for Triage" title="Choose photo for Triage" disabled></button>
+</form>
+<div id="board" role="region" aria-label="Kanban board" tabindex="0"><p id="board-startup" role="status">Loading board…</p></div>
+<script>
+setTimeout(() => {
+  const message = document.getElementById('board-startup');
+  if (!message) return;
+  const retry = document.createElement('a');
+  retry.href = location.href;
+  retry.textContent = 'Reload';
+  message.replaceChildren('Todos could not start. ', retry);
+}, 5000);
+</script>
+
+</main>
+<dialog id="block-editor" tabindex="-1" aria-label="Edit task"></dialog>
+<input id="photo-picker" type="file" accept="image/*" hidden>
+<dialog id="camera-dialog" aria-label="Camera" tabindex="-1" closedby="any">
+  <video autoplay playsinline muted></video>
+  <p role="status"></p>
+  <button type="button" data-shutter aria-label="Take photo" title="Take photo" disabled></button>
+</dialog>
+<dialog id="editor" aria-label="Edit task" tabindex="-1">
+<details id="task-actions" class="actions-menu">
+<summary class="dots-trigger" aria-label="Task actions" title="Task actions"><span aria-hidden="true">•••</span></summary>
+<div class="actions-panel">
+  <button id="task-history" data-icon="history" type="button">History</button>
+  <button id="delete-task" data-icon="trash" type="button">Delete</button>
+</div>
+</details>
+<div id="edit-title" contenteditable="plaintext-only" role="textbox" aria-label="Title" aria-required="true" data-placeholder="Untitled"></div>
+<select id="column" aria-label="Column"></select>
+<div id="editor-photo" hidden></div>
+<div id="notes"></div>
+<p id="editor-status" role="status" hidden></p>
+</dialog>
+<dialog id="board-menu" aria-label="Board options">
+  <div class="board-undo-row">
+    <button type="button" id="board-undo" data-icon="undo">Undo</button>
+    <button type="button" id="board-redo" data-icon="undo">Redo</button>
+  </div>
+  <button type="button" id="search-action" data-icon="search">Search cards</button>
+  <button type="button" id="history" data-icon="history">Activity</button>
+  <button type="button" id="refresh" data-icon="refresh">Refresh</button>
+  
+</dialog>
+<dialog id="card-search" aria-label="Search cards">
+  <input id="card-search-input" type="search" aria-label="Search cards" placeholder="Search cards…" autocomplete="off">
+  <div id="card-search-results"></div>
+</dialog>
+<dialog id="card-menu" aria-label="Card options">
+  <button type="button" id="card-delete" data-icon="trash">Delete</button>
+</dialog>
+<dialog id="timeline" aria-labelledby="history-heading">
+<div class="tools history-heading"><h2 id="history-heading">Board activity</h2><button id="close-history" class="dismiss-for-keyboard" type="button">Close history</button></div>
+<p id="history-status" role="status" hidden></p>
+<section id="version" hidden></section>
+<div id="history-loading" aria-hidden="true" hidden>
+<div class="history-placeholder-date"></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+  <div class="history-placeholder-row"><span></span><span></span></div>
+</div>
+<div id="history-feed"></div>
+<button id="older" type="button" hidden>Load older edits ↓</button>
+</dialog>
+</body>
+</html>
+

@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stevekrouse-todos",
+  "main": "demo/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./generated/images",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "TODOS_BOARD", "class_name": "TodosBoard" }]
+  },
+  "ratelimits": [
+    { "name": "NEW_BOARDS", "namespace_id": "463218901", "simple": { "limit": 90, "period": 60 } }
+  ],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TodosBoard"] }]
+}

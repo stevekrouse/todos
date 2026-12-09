@@ -1,0 +1,40 @@
+{
+  "id": "/todos/",
+  "name": "Todos",
+  "short_name": "Todos",
+  "start_url": "/todos/",
+  "scope": "/todos/",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/todos/icon-maskable-192-v3.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/todos/icon-maskable-512-v3.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add task",
+      "url": "/todos/capture"
+    }
+  ],
+  "share_target": {
+    "action": "/todos/share",
+    "method": "POST",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

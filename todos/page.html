@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Todos</title>
+    <link rel="icon" href="/todos/favicon.svg?v=4" />
+    <link rel="manifest" href="/todos/manifest.webmanifest" />
+    <link rel="stylesheet" href="/todos/board.css" />
+    <link rel="stylesheet" href="/todos/page.css" />
+    <link rel="stylesheet" href="/todos/page-discussion.css" />
+    <script type="module" src="/todos/page.js"></script>
+  </head>
+  <body class="page-view">
+    <header id="page-header" hidden>
+      <nav id="page-crumbs" aria-label="Breadcrumb"></nav>
+      <div class="tools">
+        <div id="discussion-tools"></div>
+        <details class="page-options">
+          <summary
+            class="dots-trigger"
+            title="Page options"
+            aria-label="Page options"
+          >
+            •••
+          </summary>
+          <div class="page-option-panel">
+            <button id="page-undo" data-icon="undo" hidden>Undo</button>
+            <button id="scoped-history" data-icon="history">History</button>
+            <button id="page-delete" data-icon="trash" hidden>Delete</button>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main id="page-main">
+      <p id="page-loading" role="status"></p>
+      <section id="page-content" hidden>
+        <div id="page-title"></div>
+        <select id="column" aria-label="Column" hidden></select>
+        <div id="page-photo"></div>
+        <div id="page-blocks"></div>
+
+      </section>
+      <p id="page-status" role="status"></p>
+    </main>
+    <div id="outline-tools" role="toolbar" aria-label="Block indentation" hidden>
+      <button id="outline-out" type="button" title="Outdent" aria-label="Outdent"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M12 9h9M12 15h9M3 20h18"/><path d="m7 9-3 3 3 3"/></svg></button>
+      <button id="outline-in" type="button" title="Indent" aria-label="Indent"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M12 9h9M12 15h9M3 20h18"/><path d="m4 9 3 3-3 3"/></svg></button>
+    </div>
+    <dialog id="page-timeline" aria-labelledby="page-timeline-title">
+      <h2 id="page-timeline-title" tabindex="-1">History</h2>
+      <form method="dialog" class="history-dismiss">
+        <button>Close history</button>
+      </form>
+      <div id="page-events"></div>
+    </dialog>
+  </body>
+</html>
