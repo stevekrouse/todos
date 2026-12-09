@@ -4,6 +4,8 @@ My daily todo list grew into a little Notion-style block editor. Drag cards betw
 
 **[Try it](https://todos.stevekrouse.com/)**. You get your own editable board with a few example cards. Come back in the same browser to keep working. The app saves edits locally and syncs them to your board when you’re online. Clearing site data loses access to that board. A link to a card opens it only in the browser that owns it.
 
+[Read the prompts behind Todos](PROMPTS.txt), from the first Kanban sketch through the bug reports, screen recordings and requests to try again.
+
 ## Run your own
 
 Use Node 24 or later.

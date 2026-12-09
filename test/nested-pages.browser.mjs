@@ -58,7 +58,8 @@ export async function checkNestedPages(page, viewport) {
   await expect(rows.locator('[data-block-text]')).toHaveText(['Corn tortillas', 'Black beans', 'Limes', 'Cilantro']);
   await expect(rows.nth(1).getByRole('checkbox')).toBeChecked();
   await expect(dialog).not.toHaveAttribute('data-preparing', '');
-  await page.screenshot({path:'test-results/nested-' + viewport + '.png'});
+  await expect(dialog).toHaveCSS('opacity', '1');
+  await page.screenshot({path:'test-results/nested-' + viewport + '.png', animations:'disabled'});
 
   // Editing a cached subpage also works while disconnected.
   await page.context().setOffline(true);
