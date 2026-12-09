@@ -358,6 +358,23 @@ let batching = false;
 const localHistory = [];
 const localRedo = [];
 const previewKinds = new Set(['text','create','split','join','replaceRange','convert','move','editBlocks','pasteBlocks','check','delete','deleteBlocks','setToggleDefault']);
+const historyAtoms = new Set(['page','photo','divider']);
+function canRedoOnMobile(op, before) {
+  if (['text','check','setToggleDefault'].includes(op.kind)) return true;
+  if (op.kind === 'move') return before.get(op.block)?.parent &&
+    op.parent && (op.parent === pageId || before.has(op.parent)) &&
+    !historyAtoms.has(before.get(op.block)?.type);
+  if (op.kind === 'convert') return !historyAtoms.has(before.get(op.block)?.type) &&
+    !historyAtoms.has(op.type);
+  return op.kind === 'editBlocks' && op.steps.length > 0 &&
+    op.steps.every(step => step.kind !== 'editBlocks' && canRedoOnMobile(step,before));
+}
+function historyTextPreview(data) {
+  const change = data.historyPreview.find(change => change.fields?.includes('text'));
+  const row = change && baseBlocks().get(change.id);
+  if (!row) return data;
+  return {...data, block:change.id, predicted:rebaseDraft(change.after.text, change.before.text, row.text)};
+}
 function enqueue(data, { defer = false } = {}) {
   if (!writable()) return;
   const before = !batching && previewKinds.has(data.kind) ? baseBlocks() : null;
@@ -366,13 +383,18 @@ function enqueue(data, { defer = false } = {}) {
     const entry = localHistory.pop();
     if (entry) {
       data = {...data, targetId:entry.id, historyPreview:entry.patch};
-      if (entry.kind === 'deleteBlocks') localRedo.push(entry);
+      if (data.textHistory === true && entry.kind === 'text') data = historyTextPreview(data);
+      if (entry.kind === 'deleteBlocks' || (data.textHistory === true && entry.mobileRedo)) localRedo.push(entry);
       else localRedo.length = 0;
     } else localRedo.length = 0;
   } else if (data.kind === 'redo') {
+    if (localRedo.at(-1)?.mobileRedo && localRedo.at(-1)?.kind !== 'deleteBlocks' && data.textHistory !== true) return;
     redone = localRedo.pop();
-    if (redone) data = {...data, historyPreview:redone.patch.map(change =>
-      ({...change, before:change.after, after:change.before}))};
+    if (redone) {
+      data = {...data, historyPreview:redone.patch.map(change =>
+        ({...change, before:change.after, after:change.before}))};
+      if (data.textHistory === true && redone.kind === 'text') data = historyTextPreview(data);
+    }
     else localHistory.length = 0;
   } else if (before) {
     localRedo.length = 0;
@@ -404,7 +426,7 @@ function enqueue(data, { defer = false } = {}) {
     const initial = previous?.id === op.id ? previous.before : before;
     const patch = historyPatch(initial, baseBlocks());
     if (previous?.id === op.id) localHistory.pop();
-    if (patch.length) localHistory.push({id:op.id, kind:op.kind, before:initial, patch});
+    if (patch.length) localHistory.push({id:op.id, kind:op.kind, before:initial, patch, mobileRedo:canRedoOnMobile(op,initial)});
     if (localHistory.length > 100) localHistory.shift();
   }
   if (redone) localHistory.push({...redone, id:op.id});
@@ -471,7 +493,8 @@ async function pump() {
           const next = queue.find(
             (q) =>
               q.block === op.block &&
-              ['split', 'text', 'join', 'replaceRange'].includes(q.kind),
+              (['split', 'text', 'join', 'replaceRange'].includes(q.kind) ||
+                q.textHistory === true && ['undo','redo'].includes(q.kind)),
           );
           if (next?.kind === 'split' && !next.frozen) {
             const split = next;
@@ -1029,6 +1052,8 @@ function updateOutline(id = outlineId) {
   const b = outlineBlock(id);
   structureBar.hidden = !b || b.id === pageId || !writable() ||
     !slot.contains(document.activeElement) && !structureBar.contains(document.activeElement);
+  $('outline-undo').disabled = !localHistory.length;
+  $('outline-redo').disabled = !localRedo.length;
   $('outline-in').disabled = !previousContainer(b);
   $('outline-out').disabled = !b || b.parent === pageId;
   scheduleOutlinePosition();
@@ -1174,6 +1199,15 @@ if (modal) window.frameElement.releaseOutlineViewport = releaseOutlineViewport;
 window.addEventListener('pagehide', releaseOutlineViewport);
 window.addEventListener('pageshow', watchOutlineViewport);
 structureBar.addEventListener('pointerdown', e => e.preventDefault());
+function runEditorHistory(kind) {
+  if (!coarsePointer.matches) return enqueue({kind});
+  // Match the mobile toolbar's disabled Redo state when an operation has no
+  // safe forward inverse, including when the request comes from beforeinput.
+  if (kind === 'redo' && !localRedo.length) return;
+  return enqueue({kind, textHistory:true});
+}
+$('outline-undo').onclick = () => runEditorHistory('undo');
+$('outline-redo').onclick = () => runEditorHistory('redo');
 $('outline-in').onclick = () => changeDepth(outlineId, false);
 $('outline-out').onclick = () => changeDepth(outlineId, true);
 document.addEventListener('focusin', e => {
@@ -1234,7 +1268,7 @@ function key(id, e, f) {
   }
   if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'z') {
     e.preventDefault();
-    enqueue({ kind: e.shiftKey ? 'redo' : 'undo' });
+    runEditorHistory(e.shiftKey ? 'redo' : 'undo');
     return true;
   }
   if (id === draftId && e.key === 'Enter' && !e.shiftKey) {
@@ -1921,6 +1955,7 @@ function render() {
       },
     });
   bodyEditor.sync(items, writable());
+  updateOutline();
   $('page-undo').hidden = !writable();
   const rootColumn = $('column');
   rootColumn.hidden = !(modal && owner && page.type === 'page');
@@ -1968,10 +2003,11 @@ $('page-photo').addEventListener('keydown', e => {
   demoteCover(pageId, siblings(pageId)[0]?.id);
 });
 document.addEventListener('keydown', e => {
-  if (e.defaultPrevented || !writable() || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey ||
+  if (e.defaultPrevented || !writable() || !(e.ctrlKey || e.metaKey) ||
+      (e.shiftKey && !coarsePointer.matches) || e.altKey ||
       e.key.toLowerCase() !== 'z' || !e.target.closest('.block-row[data-type="photo"], #page-photo')) return;
   e.preventDefault();
-  enqueue({kind:'undo'});
+  runEditorHistory(e.shiftKey ? 'redo' : 'undo');
 });
 $('page-photo').addEventListener('pointerdown', e => {
   if (e.target.matches('img')) startDrag(e, 'cover', e.target);
@@ -2219,7 +2255,7 @@ async function copy(ids) {
 }
 $('page-undo').onclick = () => {
   document.querySelector('.page-options').open = false;
-  enqueue({ kind: 'undo' });
+  runEditorHistory('undo');
 };
 
 for (const name of ['online', 'focus', 'pageshow'])

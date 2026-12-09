@@ -127,3 +127,36 @@ test('two visitors can edit their own seeded board and page across worker restar
   const history = await json(page + '/history', a);
   assert.ok(history.events.some(item => item.kind === 'thread' && item.actor.name === 'You'));
 });
+
+test('mobile history replays text and indentation and drops redo after a new edit', async t => {
+  const { visit, json, request } = fixture(t);
+  const cookie = await visit();
+  const { board } = await json('/todos/api/sync', cookie, {cursor:-1, pending:[]});
+  const page = board[0].id;
+  const path = '/todos/api/pages/' + page;
+  const read = async block => (await json(path, cookie)).blocks.find(row => row.id === block);
+  const edit = data => json(path + '/ops', cookie, {id:randomUUID(), ...data});
+  const history = kind => edit({kind, textHistory:true});
+  const parent = randomUUID(), line = randomUUID();
+  await edit({kind:'create', block:parent, parent:page, type:'bullet', text:'Groceries'});
+  await edit({kind:'create', block:line, parent:page, type:'bullet', text:'Bread'});
+  const setText = async text => edit({kind:'text', block:line, base:(await read(line)).version, text});
+
+  await setText('Bread and milk');
+  await history('undo');
+  assert.equal((await read(line)).text, 'Bread');
+  assert.equal((await request(path + '/ops', cookie, {id:randomUUID(), kind:'redo'})).status, 409);
+  await history('redo');
+  assert.equal((await read(line)).text, 'Bread and milk');
+
+  await edit({kind:'move', block:line, fromParent:page, parent});
+  await history('undo');
+  assert.equal((await read(line)).parent, page);
+  await history('redo');
+  assert.equal((await read(line)).parent, parent);
+  await history('undo');
+  await setText('Bread and apples');
+  const stale = await request(path + '/ops', cookie, {id:randomUUID(), kind:'redo', textHistory:true});
+  assert.equal(stale.status, 409);
+  assert.equal((await read(line)).text, 'Bread and apples');
+});

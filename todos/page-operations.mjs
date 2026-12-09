@@ -43,6 +43,8 @@ function move(store, node, op) {
   }
   if (op.fromParent !== undefined)
     need(op.fromParent === node.parent, 'The block has already moved', 409);
+  if (op.fromBefore !== undefined)
+    need((store.nextSibling(node) ?? null) === op.fromBefore, 'The block order has changed', 409);
   const old = blockAfter(store, node);
   const oldPage = store.pageOf(node.parent)?.id;
   store.position(node.id, parent, op.before, op.column || null);
@@ -50,7 +52,8 @@ function move(store, node, op) {
   store.next('structure');
   store.touch(oldPage);
   store.touch(store.pageOf(parent)?.id);
-  return { kind: 'move', block: node.id, ...old, fromParent: parent };
+  return { kind: 'move', block: node.id, ...old, fromParent: parent,
+    ...(op.mobileHistory ? {fromBefore:store.nextSibling(store.nodes.get(node.id)) ?? null} : {}) };
 }
 
 function textGroup(store, node, base) {
@@ -190,6 +193,20 @@ function split(store, node, op, actor) {
   };
 }
 
+const historyAtoms = new Set(['page','photo','divider']);
+function safeMobileReplay(store, page, action) {
+  if (!action) return false;
+  if (['restoreTextGroup','check','setToggleDefault'].includes(action.kind)) return true;
+  if (action.kind === 'convert') return !!action.expectedType &&
+    !historyAtoms.has(action.expectedType) && !historyAtoms.has(action.type);
+  if (action.kind === 'move') return action.fromBefore !== undefined &&
+    action.fromParent && action.parent &&
+    store.pageOf(action.parent)?.id === page && store.pageOf(action.fromParent)?.id === page;
+  if (action.kind === 'editBlocks') return action.steps.length > 0 &&
+    action.steps.every(step => step?.kind !== 'editBlocks' && safeMobileReplay(store,page,step));
+  return false;
+}
+
 function dispatch(store, page, actor, op, internal = false) {
   if (commentKinds.has(op.kind)) {
     commentOperation(store, page, actor, op);
@@ -229,7 +246,7 @@ function dispatch(store, page, actor, op, internal = false) {
         const policy = blockConversion(store.nodes.get(step.block)?.type, step.type, {group:true});
         need(policy.allowed, policy.reason);
       }
-      const action = dispatch(store, page, actor, step, internal);
+      const action = dispatch(store, page, actor, {...step, mobileHistory: op.mobileHistory}, internal);
       if (action) inverse.push(action);
       store.tree();
     }
@@ -245,10 +262,11 @@ function dispatch(store, page, actor, op, internal = false) {
         ? store.one(base + ' AND opid=?', actor.id, page, op.targetId)
         : store.one(base + ' ORDER BY seq DESC LIMIT 1', actor.id, page);
     need(entry, 'Nothing to undo on this page', 409);
-    const action = JSON.parse(entry.inverse);
+    const action = {...JSON.parse(entry.inverse), mobileHistory: op.textHistory === true};
     const redo = dispatch(store, page, actor, action, true);
     store.run('UPDATE page_logs SET undone=1 WHERE seq=?', entry.seq);
-    return op.moveId || redo?.kind === 'deleteBlocks' ? redo : null;
+    return op.moveId || redo?.kind === 'deleteBlocks' ||
+      (op.textHistory === true && safeMobileReplay(store, page, redo)) ? redo : null;
   }
   if (op.kind === 'redo') {
     // A new edit starts a new redo branch. Never skip an unsupported undo to
@@ -259,8 +277,11 @@ function dispatch(store, page, actor, op, internal = false) {
         AND kind NOT IN ('undo','redo') AND inverse IS NOT NULL)
       ORDER BY seq DESC LIMIT 1`, actor.id, page, actor.id, page);
     const action = entry?.inverse && JSON.parse(entry.inverse);
-    need(action?.kind === 'deleteBlocks', 'Nothing to redo on this page', 409);
-    const inverse = dispatch(store, page, actor, action, true);
+    need(action?.kind === 'deleteBlocks' ||
+      (op.textHistory === true && safeMobileReplay(store,page,action)),
+      'Nothing to redo on this page', 409);
+    const inverse = dispatch(store, page, actor, op.textHistory === true
+      ? {...action, mobileHistory:true} : action, true);
     store.run('UPDATE page_logs SET undone=1 WHERE seq=?', entry.seq);
     return inverse;
   }
@@ -277,8 +298,13 @@ function dispatch(store, page, actor, op, internal = false) {
     return inverse;
   }
   if (internal && op.kind === 'restoreTextGroup') {
-    for (const item of op.items) dispatch(store, page, actor, item, true);
-    return null;
+    const items = [];
+    for (const item of op.items) {
+      const inverse = dispatch(store, page, actor, item, true);
+      if (inverse?.kind === 'restoreTextGroup') items.unshift(...inverse.items);
+      store.tree();
+    }
+    return items.length ? { kind: 'restoreTextGroup', items } : null;
   }
   if (op.kind === 'demoteCover') {
     const cover = store.nodes.get(page).photo;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { chromium, devices } from 'playwright';
+import { chromium, devices, expect } from 'playwright/test';
 
 // Run against your own local or public demo. All writes use fresh anonymous browsers.
 const url = process.argv[2];
@@ -34,13 +34,12 @@ async function snapshot(page) {
 }
 
 async function waitForSync(page, title) {
-  await page.waitForFunction(async expected => {
-    const result = await fetch('/todos/api/sync', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cursor: -1, pending: [] }),
-    });
-    return result.ok && (await result.json()).board.some(card => card.title === expected);
-  }, title);
+  const deadline = Date.now() + 12_000;
+  while (Date.now() < deadline) {
+    if ((await snapshot(page)).some(card => card.title === title)) return;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.fail('The server did not persist the card titled ' + title);
 }
 
 try {
@@ -64,9 +63,10 @@ try {
   await pageTitle.waitFor();
   assert.equal((await pageTitle.innerText()).trim(), firstTitle);
   await pageTitle.click();
-  await first.keyboard.press('End');
+  await first.keyboard.press('Control+End');
   await first.keyboard.insertText(' edited');
   const editedTitle = firstTitle + ' edited';
+  assert.equal((await pageTitle.innerText()).trim(), editedTitle);
   await waitForSync(first, editedTitle);
   await first.screenshot({ path: 'test-results/editor.png' });
   const deepLink = first.url();
@@ -74,6 +74,32 @@ try {
   await pageTitle.waitFor();
   assert.equal(first.url(), deepLink);
   assert.equal((await pageTitle.innerText()).trim(), editedTitle);
+
+  const mobileCard = (await snapshot(second)).find(card => card.title === secondTitle);
+  const block = crypto.randomUUID();
+  const initialText = 'Borrow a chair';
+  const created = await second.request.post(new URL('/todos/api/pages/' + mobileCard.id + '/ops', url).href, {
+    headers: { Origin: new URL(second.url()).origin },
+    data: { id:crypto.randomUUID(), kind:'create', parent:mobileCard.id, block, type:'bullet', text:initialText },
+  });
+  assert.equal(created.status(), 200, await created.text());
+  await second.getByRole('button', {name:secondTitle, exact:true}).click();
+  const mobileEditor = second.frameLocator('#block-editor iframe');
+  const field = mobileEditor.locator('[data-block-id="' + block + '"] [data-block-text]');
+  await field.tap();
+  const toolbar = mobileEditor.getByRole('toolbar', {name:'Editing tools'});
+  await toolbar.waitFor();
+  assert.ok(await toolbar.getByRole('button', {name:'Redo'}).isDisabled());
+  await second.keyboard.press('End');
+  await second.keyboard.insertText(' edited');
+  const editedText = initialText + ' edited';
+  await expect(field).toHaveText(editedText);
+  await toolbar.getByRole('button', {name:'Undo'}).tap();
+  await expect(field).toHaveText(initialText);
+  await toolbar.getByRole('button', {name:'Redo'}).tap();
+  await expect(field).toHaveText(editedText);
+  assert.ok(!(await editor.getByRole('toolbar', {name:'Editing tools'}).isVisible()));
+  await second.goto(url);
 
   // The original owner should keep editing after the app shell has been cached.
   await second.waitForFunction(() => !!navigator.serviceWorker.controller);

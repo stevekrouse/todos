@@ -161,6 +161,9 @@ export default {
         'Content-Security-Policy': "frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src-attr 'none'",
       });
     }
+    if (path === '/todos/sw.js') {
+      return respond(response, [], { 'Service-Worker-Allowed': '/todos' });
+    }
     return response;
   },
 };
