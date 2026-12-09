@@ -22,7 +22,7 @@ import {
   readReplicaValue,
   readPagePhoto,
   cachePagePhoto,
-  pauseOwnerCache,
+  closePageCache,
 } from './page-cache.mjs';
 import { mountPageDiscussion } from './page-discussion.mjs';
 
@@ -175,7 +175,7 @@ function stopPage(message) {
   stopped = true;
   epoch++;
   requestController.abort();
-  pauseOwnerCache();
+  closePageCache();
   canEdit = false;
   clearTimeout(reconnect);
   clearTimeout(timer);

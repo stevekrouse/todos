@@ -3,7 +3,7 @@ import { openLocal } from './local.mjs';
 let database,
   paused = false,
   generation = 0;
-export function pauseOwnerCache() {
+export function closePageCache() {
   paused = true;
   generation++;
   const connection = database;
@@ -12,9 +12,6 @@ export function pauseOwnerCache() {
     (db) => db.close(),
     () => {},
   );
-}
-export function resumeOwnerCache() {
-  paused = false;
 }
 function db() {
   if (paused) throw new Error('The page cache is closed');

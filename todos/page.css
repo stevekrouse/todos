@@ -366,11 +366,6 @@
   position: absolute;
   pointer-events: none;
 }
-.page-view [data-presence-label] {
-  color: #507867;
-  font-size: 0.7rem;
-  white-space: nowrap;
-}
 @media (pointer: coarse) {
   .block-row {
     --prefix-width: 2.25rem;
