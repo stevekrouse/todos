@@ -37,43 +37,40 @@ async function state(mode, run) {
   });
 }
 const key = (page) => 'owner-page:' + page;
-export async function readPage(id) {
-  const cached = await state('readonly', (store) => store.get(key(id)));
-  if (!cached) {
-    const pageId = await state('readonly', store => store.get('owner-draft-parent:' + id));
-    return pageId && state('readonly', store => store.get(key(pageId)));
-  }
-  if (!cached.pageId) return cached;
-  const page = await state('readonly', (store) =>
-    store.get(key(cached.pageId)),
-  );
-  return page?.blocks?.some((block) => block.id === id) ? page : undefined;
+export async function readPage(id, { pageOnly = false } = {}) {
+  const cached = await state('readonly', store => store.get(key(id)));
+  if (cached?.page?.id === id) return cached;
+  if (pageOnly) return;
+  const parent = cached?.pageId || await state('readonly', store => store.get('owner-draft-parent:' + id));
+  if (!parent) return;
+  const snapshot = await state('readonly', store => store.get(key(parent)));
+  if (!snapshot?.blocks) return;
+  const block = snapshot.blocks.find(block => block.id === id);
+  // A converted paragraph now opens a separate document. A draft may still
+  // exist only in its parent's pending operation queue.
+  if (block ? block.type !== 'page' : !cached) return snapshot;
 }
 export function cachePage(snapshot) {
-  return state('readwrite', (store) => {
-    const ids = [
-      snapshot.page.id,
-      ...snapshot.blocks.filter((b) => b.type !== 'page').map((b) => b.id),
-    ];
-    for (const id of ids) {
-      store.delete('owner-draft-parent:' + id);
-      const previous = store.get(key(id));
-      previous.onsuccess = () => {
-        const cached = previous.result;
-        // Revisions are local to a page. A block moved to another page keeps its UUID.
-        const previousPage = cached?.pageId || cached?.page?.id;
-        if (
-          previousPage !== snapshot.page.id ||
-          cached.revision <= snapshot.revision
-        )
-          store.put(
-            id === snapshot.page.id
-              ? snapshot
-              : { pageId: snapshot.page.id, revision: snapshot.revision },
-            key(id),
-          );
-      };
-    }
+  return state('readwrite', store => {
+    const pageId = snapshot.page.id;
+    const previous = store.get(key(pageId));
+    previous.onsuccess = () => {
+      if (previous.result?.page?.id === pageId && previous.result.revision > snapshot.revision) return;
+      store.put(snapshot, key(pageId));
+      store.delete('owner-draft-parent:' + pageId);
+      for (const block of snapshot.blocks) {
+        store.delete('owner-draft-parent:' + block.id);
+        if (block.type !== 'page') {
+          store.put({pageId, revision:snapshot.revision}, key(block.id));
+          continue;
+        }
+        // Remove the previous block address, keeping a cached child document.
+        const child = store.get(key(block.id));
+        child.onsuccess = () => {
+          if (child.result?.pageId) store.delete(key(block.id));
+        };
+      }
+    };
   });
 }
 const prefix = (page) => 'owner-page-op:' + page + ':';

@@ -125,6 +125,9 @@ export function createBlockModal({
       get loadMentionOnCacheMiss() {
         return !!keepShell;
       },
+      get pageOnly() {
+        return entry.state?.todoModal?.page === id;
+      },
       get fromBoard() {
         return !!entry.state?.todoModal?.fromBoard;
       },
@@ -227,16 +230,22 @@ export function createBlockModal({
     return true;
   }
 
-  async function open(href, { legacy = false, trigger, mention = false } = {}) {
+  async function open(href, { legacy = false, trigger, mention = false, page = false } = {}) {
     const url = new URL(href, location.origin);
     if (url.origin !== location.origin || !blockAt(url)) return false;
     // history.go is asynchronous. Finish returning to the board before pushing another card.
     if (preparedForBack) await new Promise(resolve => window.addEventListener('popstate', resolve, {once:true}));
-    if (url.href === active?.url) return true;
+    const target = blockAt(url);
+    const parent = active?.frame?.currentPage?.();
+    if (url.href === active?.url && (!page || parent === target)) return true;
     const attempt = ++navigation;
     const reuse = mention && reusableMentionEditor(url);
     // In-page jumps leave queued edits and the live editor in place.
     if ((!reuse && !(await readyToLeave())) || attempt !== navigation) return false;
+    // A paragraph and the page created from it share an address. Preserve the
+    // containing document for Back when following that same-address link.
+    if (page && parent && parent !== target && active?.url === url.href)
+      active.frame.todosModal.select(parent, {clearComment:true});
     const prev = history.state?.todoModal;
     if (!active)
       opener = { element: trigger || document.activeElement, id: blockAt(url) };
@@ -245,6 +254,7 @@ export function createBlockModal({
       depth: (active ? prev?.depth || 0 : 0) + 1,
       legacy,
       ...(mention ? {mention:true} : {}),
+      ...(page ? {page:target} : {}),
     };
     const state = { todoModal: modal };
     history.pushState(state, '', url);

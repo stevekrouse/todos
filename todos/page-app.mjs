@@ -552,7 +552,7 @@ async function pump() {
           sessionStorage.setItem(newPageFocusKey, opened.id);
           if (modal) {
             modal.select(pageId, { clearComment: true });
-            void modal.navigate(urlFor(opened.id));
+            void modal.navigate(urlFor(opened.id), {page:true});
           } else {
             history.replaceState(
               { ...history.state, pageId, block: pageId },
@@ -733,7 +733,7 @@ function showMentionBlock(id) {
   return true;
 }
 let mentionHighlight;
-if (modal) Object.assign(window.frameElement, {canShowMentionBlock, showMentionBlock});
+if (modal) Object.assign(window.frameElement, {canShowMentionBlock, showMentionBlock, currentPage:() => pageId});
 else window.addEventListener('popstate', () => {
   const id = blockAt();
   // Browser scroll restoration runs after popstate on the top-level editor.
@@ -2069,7 +2069,7 @@ function absolutePosition(id, pos) {
     : null;
 }
 async function accept(data, offline = false) {
-  if (stopped || !data.page) return;
+  if (stopped || !data.page || (modal?.pageOnly && data.page.id !== targetId)) return;
   if (snapshot && data.revision < snapshot.revision) {
     // A newer replica can arrive before the POST response. Once the POST is
     // acknowledged its optimistic edit no longer masks the newer saved text.
@@ -2196,7 +2196,7 @@ async function refresh() {
         }
         if (!entered) {
           try {
-            const cached = await readPage(targetId);
+            const cached = await readPage(targetId, {pageOnly:modal?.pageOnly});
             if (cached?.role === 'owner') await accept(cached, true);
           } catch {}
         }
@@ -2612,7 +2612,23 @@ document.addEventListener('click', async (e) => {
         return;
       }
       if (/^\/todos\/b\/[\da-f-]{36}\/?$/i.test(dest.pathname)) {
-        void modal.navigate(dest.pathname + dest.search + dest.hash);
+        const pageLink = link.matches('.page-link');
+        if (pageLink) {
+          const child = blockAt(dest);
+          const pending = queue.find(op => (op.kind === 'create' || op.kind === 'convert') &&
+            op.type === 'page' && (op.wrap || op.block) === child);
+          if (pending) {
+            // The addresses of a paragraph and its converted page are identical.
+            // Keep its queued creation mounted until the server acknowledges it.
+            openingPage = pending.id;
+            if (!navigator.onLine) notice('This page will open when you reconnect.');
+            else void pump();
+            return;
+          }
+        }
+        void modal.navigate(dest.pathname + dest.search + dest.hash, {
+          page:pageLink || !!link.closest('#page-crumbs'),
+        });
         return;
       }
     }
@@ -2674,7 +2690,7 @@ if (modal) {
 {
   let opening;
   const openLocalPage = async data => {
-    if (data?.role !== 'owner') return;
+    if (data?.role !== 'owner' || (modal?.pageOnly && data.page.id !== targetId)) return;
     if (opening) {
       await opening;
       // Another tab or the board replica may already have a newer copy than
@@ -2693,7 +2709,7 @@ if (modal) {
     if (data.page.id === pageId || data.page.id === targetId || data.blocks.some(block => block.type !== 'page' && block.id === targetId))
       void openLocalPage(data);
   });
-  const cached = await readPage(targetId).catch(() => null);
+  const cached = await readPage(targetId, {pageOnly:modal?.pageOnly}).catch(() => null);
   if (cached?.role === 'owner') {
     await openLocalPage(cached);
   } else if (!opening) {

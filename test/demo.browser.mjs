@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium, devices, expect } from 'playwright/test';
+import { checkNestedPages } from './nested-pages.browser.mjs';
 
 // Run against your own local or public demo. All writes use fresh anonymous browsers.
 const url = process.argv[2];
@@ -49,6 +50,7 @@ try {
     page.locator('article[data-task]').first().waitFor()));
   await Promise.all([first.screenshot({ path: 'test-results/desktop.png' }),
     second.screenshot({ path: 'test-results/mobile.png' })]);
+  await Promise.all([checkNestedPages(first, 'desktop'), checkNestedPages(second, 'mobile')]);
   const firstTitle = 'Desktop ' + crypto.randomUUID();
   const secondTitle = 'Mobile ' + crypto.randomUUID();
   await Promise.all([addCard(first, firstTitle), addCard(second, secondTitle)]);
