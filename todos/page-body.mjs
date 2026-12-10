@@ -254,6 +254,23 @@ export function createPageBody(element, options) {
       return true;
     },
     handleDOMEvents: {
+      click(v, e) {
+        // Chromium can deliver the touch click to an empty row but keep the
+        // previous caret, so the next keyboard/IME input edits the wrong row.
+        // A completed tap (not a drag or scroll) on an empty text row has one
+        // unambiguous caret. Keep nonempty text and controls native.
+        if (!live || v.composing || (e.pointerType !== 'touch' && !e.sourceCapabilities?.firesTouchEvents) ||
+            e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey ||
+            e.target.closest('button,input,a,[contenteditable="false"]')) return false;
+        const target = e.target.closest('.block-row');
+        const row = target && info(v.state.doc, target.dataset.blockId);
+        if (!row?.node.isTextblock || row.node.content.size) return false;
+        if (focus(target.dataset.blockId, 0)) {
+          e.preventDefault();
+          return true;
+        }
+        return false;
+      },
       compositionstart(v) {
         const range = extent(v.state.selection);
         if (live && range?.multiple) options.replace(range, '');

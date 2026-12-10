@@ -53,6 +53,7 @@ try {
     second.screenshot({ path: 'test-results/mobile.png' })]);
   await Promise.all([checkNestedPages(first, 'desktop'), checkNestedPages(second, 'mobile')]);
   await Promise.all([checkMarkdownShortcuts(first, 'desktop'), checkMarkdownShortcuts(second, 'mobile')]);
+  await checkMarkdownShortcuts(second, 'mobile', { repeatTap:true });
   const firstTitle = 'Desktop ' + crypto.randomUUID();
   const secondTitle = 'Mobile ' + crypto.randomUUID();
   await Promise.all([addCard(first, firstTitle), addCard(second, secondTitle)]);
