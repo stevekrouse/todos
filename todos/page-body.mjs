@@ -60,6 +60,36 @@ export function createPageBody(element, options) {
     sources = new Map(),
     live = false,
     syncing = false;
+  const maxShortcutLength = Math.max(0, ...Object.keys(options.shortcuts || {}).map(marker => marker.length));
+  let typedPrefix;
+  function prefixAfter(previous, tr) {
+    const from = previous.selection.$from, to = tr.selection.$from;
+    const id = to.parent.attrs.id, at = to.parentOffset;
+    if (!live || !tr.selection.empty || to.parent.type !== schema.nodes.row ||
+        !at || at > maxShortcutLength || view.composing || tr.getMeta('composition')) return;
+    const prefix = to.parent.content.cut(0, at);
+    const suffix = to.parent.content.cut(at);
+    if (!tr.docChanged || syncing) {
+      if (typedPrefix?.id === id && typedPrefix.prefix.eq(prefix) && typedPrefix.suffix.eq(suffix))
+        return typedPrefix;
+      return;
+    }
+    // At offset zero, normal text insertion may inherit the first mark of the
+    // existing suffix. Recognize it as typed only if the whole previous row is
+    // unchanged outside the newly inserted characters. Stored markup and
+    // pasted content aren't evidence that the user just typed a prefix.
+    if (!previous.selection.empty || from.parent.attrs.id !== id ||
+        tr.getMeta('uiEvent') || previous.storedMarks?.length ||
+        at <= from.parentOffset || (from.parentOffset &&
+          !(typedPrefix?.id === id && typedPrefix.prefix.eq(from.parent.content.cut(0, from.parentOffset))))) return;
+    const inserted = to.parent.content.cut(from.parentOffset, at);
+    if (!suffix.size || !from.parent.content.eq(prefix.cut(0, from.parentOffset).append(suffix))) return;
+    let inherited = true;
+    inserted.forEach(n => {
+      if (!n.isText || !n.sameMarkup(suffix.firstChild)) inherited = false;
+    });
+    if (inherited) return {id, prefix, suffix};
+  }
   function info(doc, id) {
     let result;
     doc.forEach((node, pos) => {
@@ -271,7 +301,12 @@ export function createPageBody(element, options) {
         }
         return false;
       },
+      blur() {
+        typedPrefix = undefined;
+        return false;
+      },
       compositionstart(v) {
+        typedPrefix = undefined;
         const range = extent(v.state.selection);
         if (live && range?.multiple) options.replace(range, '');
         return false;
@@ -317,8 +352,29 @@ export function createPageBody(element, options) {
           e.preventDefault();
           return true;
         }
-        if (e.inputType === 'insertText' && e.data === ' ' && s.empty &&
-            options.key(s.start.id, {key:' ', preventDefault:() => e.preventDefault()}, field(s.start.id))) return true;
+        if (e.cancelable && e.inputType === 'insertText' && e.data === ' ') {
+          // Native caret/selection can move just before beforeinput, with no
+          // keydown to flush ProseMirror. Do not convert from a stale caret.
+          const selection = v.dom.ownerDocument.getSelection();
+          const ranges = e.getTargetRanges?.() ?? [];
+          if (selection?.isCollapsed && selection.anchorNode &&
+              v.dom.contains(selection.anchorNode) &&
+              (!ranges.length || (ranges.length === 1 && ranges[0].collapsed))) {
+            let caret;
+            try {
+              const pos = v.posAtDOM(selection.anchorNode, selection.anchorOffset);
+              caret = v.state.doc.resolve(pos);
+            } catch { /* Leave an unmappable browser position to native input. */ }
+            if (caret?.parent.type === schema.nodes.row &&
+                caret.parentOffset > 0 && caret.parentOffset <= maxShortcutLength) {
+              if (!v.state.selection.empty || v.state.selection.from !== caret.pos)
+                v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, caret.pos)));
+              s = extent(v.state.selection);
+              const id = caret.parent.attrs.id;
+              if (options.key(id, {key:' ', preventDefault:() => e.preventDefault()}, field(id))) return true;
+            }
+          }
+        }
         if (
           s.multiple &&
           /^(delete|insertText|insertReplacementText|insertParagraph)/.test(
@@ -403,6 +459,7 @@ export function createPageBody(element, options) {
           }
         }
       }
+      typedPrefix = prefixAfter(previous, tr);
       const state = previous.apply(tr);
       view.updateState(state);
       if (syncing) return;
@@ -575,11 +632,19 @@ export function createPageBody(element, options) {
       get visible() {
         return textOf(node);
       },
-      get isPlainText() {
-        if (view.state.storedMarks?.length) return false;
+      blockShortcutPrefix() {
+        const selection = view.state.selection;
+        if (!selection.empty || selection.$from.parent !== node || view.state.storedMarks?.length) return;
+        const at = selection.$from.parentOffset;
+        if (!at || at > maxShortcutLength) return;
+        const prefix = node.content.cut(0, at);
         let plain = true;
-        node.forEach(child => { if (!child.isText || child.marks.length) plain = false; });
-        return plain;
+        prefix.forEach(child => { if (!child.isText || child.marks.length) plain = false; });
+        if (plain || (typedPrefix?.id === id && typedPrefix.prefix.eq(prefix)))
+          return prefix.textBetween(0, prefix.size, '\n', '\n');
+      },
+      markdownAfter(offset) {
+        return markdown(node.content.cut(offset), node.attrs.kind);
       },
       get cursor() {
         return cursor();
