@@ -12,7 +12,7 @@ export async function checkMarkdownShortcuts(page, input) {
   // The board is optimistic; wait until the card has a durable page before opening it.
   let card;
   await expect.poll(async () => {
-    const response = await page.request.post(new URL('api/sync', board), {
+    const response = await page.request.post(new URL('api/sync', board).href, {
       headers: { Origin: new URL(board).origin },
       data: { cursor:-1, pending:[] },
     });
