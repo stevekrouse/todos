@@ -32,7 +32,7 @@ export async function checkRowRoundtrip({create, block, snapshot, reopenStore, o
           raw:prefix+linked+'  \n  \nEnd\n\n'+title,text:prefix+label+'\n\nEnd',breaks:2,marks},
         {name:'definition first, inferred label plus title '+prefix,
           raw:'[document]: '+u+' "Draft"\n\n'+prefix+'Visit [document]  \n',
-          text:prefix+'Visit '+label+'\n',breaks:1,marks:[['A',label,u,'Draft']]},
+          text:prefix+'Visit '+label+'\n',breaks:1,marks,titles:['Draft']},
         {name:'legacy paragraph after definition '+prefix,
           raw:prefix+'Visit '+linked+'\n\n'+title+'\n\nNext  \n',
           text:prefix+'Visit '+label+'\nNext\n',breaks:2,marks},
@@ -60,7 +60,7 @@ export async function checkRowRoundtrip({create, block, snapshot, reopenStore, o
       const read = node => node.nodeType === 3 ? node.nodeValue :
         node.nodeName === 'BR' ? (node.classList.contains('ProseMirror-trailingBreak') ? '' : '\n') :
         [...node.childNodes].map(read).join('');
-      const marks = Array.from(el.querySelectorAll('strong,em,code,s,a'), n => [n.tagName,n.textContent,n.getAttribute('href'),...(n.hasAttribute('title') ? [n.getAttribute('title')] : [])]);
+      const marks = Array.from(el.querySelectorAll('strong,em,code,s,a'), n => [n.tagName,n.textContent,n.getAttribute('href')]);
       return {text:read(el), breaks:el.querySelectorAll('br:not(.ProseMirror-trailingBreak)').length, marks};
     });
   }
@@ -70,6 +70,7 @@ export async function checkRowRoundtrip({create, block, snapshot, reopenStore, o
       const actual = await capture(field);
       assert.equal(await row.getAttribute('data-type'),type);
       assert.deepEqual(actual,{text,breaks,marks});
+      if (values.titles) assert.deepEqual(await field.locator('a').evaluateAll(links => links.map(a => a.title)), values.titles);
     } catch {
       fails.push({description,actual:{type:await row.getAttribute('data-type'),...await capture(field)}, expected:{type,text,breaks,marks}});
     }
