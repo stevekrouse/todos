@@ -2,8 +2,9 @@ import {editorLinks} from './editor-links.mjs';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { inlineDateRanges } from './page-typeahead.mjs';
 import { renderTitleDates } from './title-dates.mjs';
-import { Editor } from '@tiptap/core';
-import { Markdown } from '@tiptap/markdown';
+import { Editor, Extension } from '@tiptap/core';
+import { Marked } from 'marked';
+import { Markdown, MarkdownManager } from '@tiptap/markdown';
 import { DOMParser as DocumentParser, DOMSerializer } from '@tiptap/pm/model';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -46,6 +47,80 @@ const extensions = () => [
   Markdown,
 ];
 const parser = new Editor({ extensions: extensions(), element: null });
+// Each persisted body row already has a separate structural type. A literal
+// prefix such as "1) " must not turn into a discarded block token on reload.
+// Keep the existing decoder for ordinary inline/legacy paragraph Markdown.
+const inlineRowToken = Extension.create({
+  name: 'inlineRowToken',
+  markdownTokenizer: {
+    name: 'inlineRowToken',
+    level: 'block',
+    start: () => 0,
+    tokenize(src) {
+      if (!src) return;
+      // Resolve references using the same configured lexer as normal Markdown.
+      // Definitions are metadata when a row also contains text; re-lexing
+      // their raw source as inline text would display URLs and detach links.
+      const marked = parser.markdown.instance;
+      const lexer = new marked.Lexer(marked.defaults);
+      const blocks = lexer.lex(src);
+      const visible = blocks.filter(t => t.type !== 'def');
+      const hasVisible = visible.some(t => t.type !== 'space');
+      let content = src;
+      if (hasVisible) {
+        content = visible.map((t, i) => {
+          // A plain blank between legacy paragraphs means one visible break.
+          // Blank separators before a trailing definition are not visible.
+          // Keep explicit two-space hard breaks in the payload itself.
+          if (t.type === 'space' && /^\n{2,}$/.test(t.raw))
+            return i > 0 && i < visible.length - 1 ? '  \n' : '';
+          return t.raw;
+        }).join('');
+      } else {
+        // An isolated definition is otherwise an invisible row: show its raw
+        // text, but don't resolve its own label as a shortcut reference.
+        lexer.tokens.links = Object.create(null);
+      }
+      // A fenced-code block is literal inside a row. Prevent the matching
+      // fences from becoming one giant inline-code mark spanning the row.
+      content = content.replace(/(^|\n)( {0,3})(`{3,})(?=[^`\n]*(?:\n|$))/g,
+        (_, line, pad, fence) => line + pad + fence.replaceAll('`', '\\`'));
+      const tokens = lexer.inlineTokens(content);
+      // Marked does not recognize trailing hard breaks without following text,
+      // but those are valid nodes the body editor emits and saves.
+      const last = tokens.at(-1);
+      const trailing = last?.type === 'text' && last.raw.match(/(?: {2,}\n)+$/)?.[0];
+      if (trailing && last.text.endsWith(trailing)) {
+        last.raw = last.raw.slice(0, -trailing.length);
+        last.text = last.text.slice(0, -trailing.length);
+        if (!last.raw) tokens.pop();
+        for (const raw of trailing.match(/ {2,}\n/g)) tokens.push({type:'br', raw});
+      }
+      return { type: 'paragraph', raw: src, text: content, tokens };
+    },
+  },
+});
+const inlineRowParser = new MarkdownManager({
+  marked: new Marked(),
+  extensions: [inlineRowToken, ...extensions()],
+});
+const paragraphTokens = new Set(['paragraph', 'space', 'text', 'html', 'def']);
+function bodyDocFor(text, plain) {
+  // Most rows are one ordinary sentence. A single line starting with a
+  // letter cannot be a Markdown block opener; don't lex it twice.
+  if (!text || plain || (/^[A-Za-z]/.test(text) && !/[\r\n]/.test(text)))
+    return docFor(text, plain);
+  const tokens = parser.markdown.instance.lexer(text);
+  // An isolated link definition emits *no visible* block. Keep a complete
+  // legacy reference link on the normal parser; rescue the otherwise-hidden
+  // literal definition only when it is the row's entire payload.
+  return (Object.keys(tokens.links || {}).length > 0 && tokens.every(t => ['def', 'space'].includes(t.type))) ||
+      tokens.some(token => !paragraphTokens.has(token.type)) ||
+      /^(?: {2,}\n)|(?: {2,}\n){2}| {2,}\n$/.test(text)
+    ? inlineRowParser.parse(text)
+    : docFor(text, plain);
+}
+
 function docFor(text, plain) {
   if (plain)
     return {
@@ -246,7 +321,7 @@ export function textField(host, initial, options) {
 }
 
 export function inlineContent(text, plain) {
-  const doc = docFor(text, plain);
+  const doc = bodyDocFor(text, plain);
   const inline = [];
   for (const block of doc.content || []) {
     if (inline.length) inline.push({ type: 'hardBreak' });
