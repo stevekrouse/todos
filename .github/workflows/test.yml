@@ -21,20 +21,34 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
 
   todos:
+    env:
+      CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      AUTHORITY_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ env.CANDIDATE_SHA }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Check retained-contract validator controls
+        run: node --test scripts/check-editor-contracts.test.mjs
       - run: npm run build
       - run: npx playwright install --with-deps --only-shell chromium
+      - name: Check out the target contract authority separately
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.AUTHORITY_SHA }}
+          path: .contract-authority
+          persist-credentials: false
+      - name: Install the authority's locked runner dependencies
+        run: npm ci --ignore-scripts --prefix .contract-authority
       - name: Exercise the local Worker on desktop and mobile
         env:
           WRANGLER_SEND_METRICS: "false"
@@ -45,11 +59,19 @@ jobs:
           worker_pid=$!
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 35 --retry-delay 1 --retry-all-errors --max-time 4 --output /dev/null http://localhost:8787/todos/
-          npm run test:browser -- http://localhost:8787
+          npm run test:browser -- http://localhost:8787 --separate-retained-replay
+          driver=.contract-authority
+          if ! test -f "$driver/scripts/check-editor-contracts.mjs"; then
+            test "$AUTHORITY_SHA" = a9c75072c55e7da4b1d57f2150139ca77d4393be
+            driver=.
+          fi
+          node "$driver/scripts/check-editor-contracts.mjs" "$PWD" "$PWD/.contract-authority" http://127.0.0.1:8787 test-results/retained-editor.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-check
-          path: test-results/*.png
+          path: |
+            test-results/*.png
+            test-results/retained-editor.json
           if-no-files-found: ignore
           retention-days: 7

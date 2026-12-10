@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {devices} from 'playwright/test';
 import {checkRowRoundtrip} from './fixtures/row-roundtrip-contract.mjs';
 
-export async function checkPublicRowRoundtrip(browser, url) {
+export async function withPublicRowWorkspace(browser, url, observe) {
   const origin = new URL(url).origin;
   // All writes are confined to this test's freshly allocated anonymous demo.
   const seed = await browser.newContext({serviceWorkers:'block'});
@@ -40,7 +40,12 @@ export async function checkPublicRowRoundtrip(browser, url) {
       await page.goto(origin+'/todos/page-shell?block='+card);
       return [ctx,page];
     };
-    const count=await checkRowRoundtrip({create,block,snapshot,open,reopenStore:async()=>{}});
-    console.log(`Passed ${count} historical projections on the public Worker, typed save and cold browser reopen.`);
+    return await observe({create,block,snapshot,open,reopenStore:async()=>{}});
   } finally { await seed.close(); }
+}
+
+export async function checkPublicRowRoundtrip(browser, url) {
+  const count=await withPublicRowWorkspace(browser, url, checkRowRoundtrip);
+  console.log(`Passed ${count} historical projections on the public Worker, typed save and cold browser reopen.`);
+  return count;
 }
