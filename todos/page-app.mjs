@@ -846,9 +846,9 @@ document.addEventListener('dragover', event => {
       Array.from(event.dataTransfer.items).some(item => item.kind === 'file' && (!item.type || item.type.startsWith('image/'))))
     event.preventDefault();
 }, true);
-function conversionFor(b, type, {clear = false, group = false} = {}) {
+function conversionFor(b, type, {clear = false, group = false, text = clear ? '' : b.text || ''} = {}) {
   return blockConversion(b.type, type, {
-    text:clear ? '' : b.text || '', hasChildren:siblings(b.id).length > 0,
+    text, hasChildren:siblings(b.id).length > 0,
     hasStoredMedia:!!(b.hasPhoto || b.hasStoredMedia || b.crop), group,
   });
 }
@@ -1306,14 +1306,13 @@ function key(id, e, f) {
     }
     return false;
   }
-  if (e.key === ' ' && !e.altKey && !e.ctrlKey && !e.metaKey &&
-      f.isPlainText && f.cursor === f.end && f.end === f.visible.length &&
+  if (e.key === ' ' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
       !['code','page','divider','photo'].includes(b.type)) {
-    // Persisted Markdown escapes literal markers (for example * becomes \*).
-    // Match the unmarked editor row, not its serialized storage representation.
-    const marker = f.visible;
+    // Check only the editor's prefix; the suffix can contain text and marks.
+    const marker = f.blockShortcutPrefix();
     const type = Object.hasOwn(blockMenu.shortcuts, marker) && blockMenu.shortcuts[marker];
-    if (type && type !== b.type && conversionFor(b, type, {clear:true}).allowed) {
+    const suffix = type && f.markdownAfter(f.cursor);
+    if (type && (type !== b.type || suffix) && conversionFor(b, type, {text:suffix}).allowed) {
       e.preventDefault();
       bodyEditor.replaceInline(id, 0, f.cursor, []);
       convert(id, type, false);
@@ -1924,6 +1923,7 @@ function render() {
   bodyOrder = items.map((b) => b.id);
   if (!bodyEditor)
     bodyEditor = createPageBody(slot, {
+      shortcuts:blockMenu.shortcuts,
       input,
       key,
       openMention,
