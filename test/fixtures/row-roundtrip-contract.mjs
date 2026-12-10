@@ -19,6 +19,25 @@ export async function checkRowRoundtrip({create, block, snapshot, reopenStore, o
     {name:'isolated reference definition',raw:'[draft]: https://example.test/draft',text:'[draft]: https://example.test/draft', marks:[['A','https://example.test/draft','https://example.test/draft']]},
     {name:'old-style reference link',raw:'Visit [here][draft]\n\n[draft]: https://example.test/draft',
       text:'Visit here',marks:[['A','here','https://example.test/draft']]},
+    ...['', '1) ', '> '].flatMap(prefix => {
+      const u='https://example.test/draft', label='document';
+      const linked='['+label+'][draft]', title='[draft]: '+u;
+      const marks=[['A',label,u]];
+      return [
+        {name:'trailing definition whitespace '+prefix,raw:prefix+'Visit '+linked+'\n\n'+title+'  \n',
+          text:prefix+'Visit '+label,marks},
+        {name:'leading manual break and definition '+prefix,raw:'  \n'+prefix+'Visit '+linked+'\n\n'+title,
+          text:'\n'+prefix+'Visit '+label,breaks:1,marks},
+        {name:'two manual breaks before more content and definition '+prefix,
+          raw:prefix+linked+'  \n  \nEnd\n\n'+title,text:prefix+label+'\n\nEnd',breaks:2,marks},
+        {name:'definition first, inferred label plus title '+prefix,
+          raw:'[document]: '+u+' "Draft"\n\n'+prefix+'Visit [document]  \n',
+          text:prefix+'Visit '+label+'\n',breaks:1,marks:[['A',label,u,'Draft']]},
+        {name:'legacy paragraph after definition '+prefix,
+          raw:prefix+'Visit '+linked+'\n\n'+title+'\n\nNext  \n',
+          text:prefix+'Visit '+label+'\nNext\n',breaks:2,marks},
+      ];
+    }),
     {name:'escaped characters',raw:'\\* escaped \\# and &amp; &lt; &gt;',text:'* escaped # and & < >'},
     {name:'raw soft break',raw:'A\nB',text:'A\nB'},
     {name:'legacy empty paragraph boundary',raw:'A\n\nB',text:'A\nB',breaks:1},
@@ -41,7 +60,7 @@ export async function checkRowRoundtrip({create, block, snapshot, reopenStore, o
       const read = node => node.nodeType === 3 ? node.nodeValue :
         node.nodeName === 'BR' ? (node.classList.contains('ProseMirror-trailingBreak') ? '' : '\n') :
         [...node.childNodes].map(read).join('');
-      const marks = Array.from(el.querySelectorAll('strong,em,code,s,a'), n => [n.tagName,n.textContent,n.getAttribute('href')]);
+      const marks = Array.from(el.querySelectorAll('strong,em,code,s,a'), n => [n.tagName,n.textContent,n.getAttribute('href'),...(n.hasAttribute('title') ? [n.getAttribute('title')] : [])]);
       return {text:read(el), breaks:el.querySelectorAll('br:not(.ProseMirror-trailingBreak)').length, marks};
     });
   }

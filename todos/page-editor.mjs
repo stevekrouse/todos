@@ -56,13 +56,36 @@ const inlineRowToken = Extension.create({
     name: 'inlineRowToken',
     level: 'block',
     start: () => 0,
-    tokenize(src, _tokens, helpers) {
+    tokenize(src) {
       if (!src) return;
+      // Resolve references using the same configured lexer as normal Markdown.
+      // Definitions are metadata when a row also contains text; re-lexing
+      // their raw source as inline text would display URLs and detach links.
+      const marked = parser.markdown.instance;
+      const lexer = new marked.Lexer(marked.defaults);
+      const blocks = lexer.lex(src);
+      const visible = blocks.filter(t => t.type !== 'def');
+      const hasVisible = visible.some(t => t.type !== 'space');
+      let content = src;
+      if (hasVisible) {
+        content = visible.map((t, i) => {
+          // A plain blank between legacy paragraphs means one visible break.
+          // Blank separators before a trailing definition are not visible.
+          // Keep explicit two-space hard breaks in the payload itself.
+          if (t.type === 'space' && /^\n{2,}$/.test(t.raw))
+            return i > 0 && i < visible.length - 1 ? '  \n' : '';
+          return t.raw;
+        }).join('');
+      } else {
+        // An isolated definition is otherwise an invisible row: show its raw
+        // text, but don't resolve its own label as a shortcut reference.
+        lexer.tokens.links = Object.create(null);
+      }
       // A fenced-code block is literal inside a row. Prevent the matching
       // fences from becoming one giant inline-code mark spanning the row.
-      const content = src.replace(/(^|\n)( {0,3})(`{3,})(?=[^`\n]*(?:\n|$))/g,
+      content = content.replace(/(^|\n)( {0,3})(`{3,})(?=[^`\n]*(?:\n|$))/g,
         (_, line, pad, fence) => line + pad + fence.replaceAll('`', '\\`'));
-      const tokens = helpers.inlineTokens(content);
+      const tokens = lexer.inlineTokens(content);
       // Marked does not recognize trailing hard breaks without following text,
       // but those are valid nodes the body editor emits and saves.
       const last = tokens.at(-1);
