@@ -8,6 +8,8 @@ My daily todo list grew into a little Notion-style block editor. Drag cards betw
 
 ![A Shopping list subpage with four checklist items, opened over the sample board.](docs/shopping-list.png)
 
+Changing the editor? Start with the [behavior contracts](contracts/editor/README.md) for saved notes.
+
 ## Run your own
 
 Use Node 24 or later.

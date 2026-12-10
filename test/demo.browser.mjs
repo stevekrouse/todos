@@ -47,7 +47,8 @@ async function waitForSync(page, title) {
 }
 
 try {
-  await checkPublicRowRoundtrip(browser, url);
+  // CI replays this same journey using the target branch's independent oracle.
+  if (!process.argv.includes('--separate-retained-replay')) await checkPublicRowRoundtrip(browser, url);
   await mkdir('test-results', { recursive: true });
   await Promise.all([first.goto(url), second.goto(url)]);
   await Promise.all([first, second].map(page =>

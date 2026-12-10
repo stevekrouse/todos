@@ -207,12 +207,18 @@ export async function checkMarkdownContexts(browser, url) {
             witnessed.push({ id, kind, label, stored:label, html:null });
           }
         }
+        // Keep the identical durability requirement, but show what was actually saved
+        // if it fails. A single true/false used to hide the row, field and editor path.
         await expect.poll(async () => {
           const response=await page.request.get(api);
-          if (!response.ok()) return false;
+          if (!response.ok()) return [{status:response.status()}];
           const blocks=(await response.json()).blocks;
-          return witnessed.every(({id,kind,stored})=>blocks.some(b=>b.id===id&&b.type===kind&&b.text===stored&&b.parent===parent));
-        }).toBe(true);
+          return witnessed.flatMap(({id,kind,stored})=>{
+            const b=blocks.find(block=>block.id===id);
+            return b&&b.type===kind&&b.text===stored&&b.parent===parent?[]:
+              [{row:id,expected:{kind,text:stored,parent},actual:b?{kind:b.type,text:b.text,parent:b.parent}:null}];
+          });
+        }, {message:name+' / '+state+': changed rows must persist before reopen'}).toEqual([]);
         if (standalone) await page.goto(directUrl); else await page.reload();
         await revealNestedRows();
         for (const {id,kind,label,html} of witnessed) {

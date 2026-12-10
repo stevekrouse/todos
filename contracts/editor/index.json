@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "contracts": [
+    {
+      "id": "editor.stored-row-roundtrip.v1",
+      "intent": "Opening a saved row shows the text, inline formatting and links that were written in that row.",
+      "exception": "Importing or pasting a whole Markdown document can deliberately create several rows.",
+      "sources": [
+        "todos/page-editor.mjs",
+        "todos/page-body.mjs"
+      ],
+      "entry": "test/fixtures/row-roundtrip-contract.mjs",
+      "export": "checkRowRoundtrip",
+      "sha256": "6b49cfa3816aa282c087a354d85f9af7f2808a3014741c7e4b6a4f50d4708299",
+      "historicalProjections": 118,
+      "law": "editor.classified-row-retains-meaning.v1"
+    }
+  ]
+}
