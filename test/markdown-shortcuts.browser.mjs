@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { expect } from 'playwright/test';
 
-export async function checkMarkdownShortcuts(page, input) {
+export async function checkMarkdownShortcuts(page, input, { repeatTap = false } = {}) {
   const useTextEvents = input === 'mobile';
   const board = new URL('/todos/', page.url()).href;
-  const title = 'Markdown shortcuts ' + input;
+  const title = repeatTap ? 'Repeated blank row taps' : 'Markdown shortcuts ' + input;
   await page.getByRole('button', { name: 'Add task to Today', exact: true }).first().click();
   const draft = page.getByRole('textbox', { name:'New task title in Today' });
   await draft.fill(title);
@@ -62,12 +62,17 @@ export async function checkMarkdownShortcuts(page, input) {
     ['>', 'toggle', 'Disclosure'],
     ['```', 'code', '* and **bold** are literal'],
   ];
-  const expected = useTextEvents ? shortcuts.slice(0, 1) : shortcuts;
+  const expected = repeatTap ? [
+    ['-', 'bullet', 'First item'],
+    ['-', 'bullet', 'Second item'],
+    ['1.', 'number', 'Third row'],
+  ] : useTextEvents ? shortcuts.slice(0, 1) : shortcuts;
   for (const [marker, kind, text] of expected) {
+    const id = await trailing.evaluate(field => field.closest('[data-block-id]').dataset.blockId);
     await focusRow(trailing);
+    assert.ok(await body.locator('[data-block-id="' + id + '"]').evaluate(row =>
+      row.contains(row.ownerDocument.getSelection().anchorNode)), 'The caret must belong to the tapped blank row');
     await type(marker);
-    const row = body.locator('[data-block-id][data-current]');
-    const id = await row.getAttribute('data-block-id');
     const exact = body.locator('[data-block-id="' + id + '"]');
     const field = exact.locator('[data-block-text]');
     await expect(field).toHaveText(marker);
