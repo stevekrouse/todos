@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import { expect } from 'playwright/test';
 
+const shortcutExamples = [
+  ['*', 'bullet', 'Star item'],
+  ['-', 'bullet', 'Dash item'],
+  ['1.', 'number', 'Numbered item'],
+  ['[]', 'todo', 'Task item'],
+  ['[ ]', 'todo', 'Spaced task'],
+  ['#', 'heading1', 'Heading one'],
+  ['##', 'heading2', 'Heading two'],
+  ['###', 'heading3', 'Heading three'],
+  ['"', 'quote', 'Quoted text'],
+  ['>', 'toggle', 'Disclosure'],
+  ['```', 'code', '* and **bold** are literal'],
+];
+export const markers = shortcutExamples.map(([marker, kind]) => [marker, kind]);
+
 export async function checkMarkdownShortcuts(page, input, { repeatTap = false } = {}) {
   const useTextEvents = input === 'mobile';
   const board = new URL('/todos/', page.url()).href;
@@ -49,19 +64,7 @@ export async function checkMarkdownShortcuts(page, input, { repeatTap = false } 
   }
 
   await expect(editor.getByRole('textbox', {name:'Page title'})).toHaveText(title);
-  const shortcuts = [
-    ['*', 'bullet', 'Star item'],
-    ['-', 'bullet', 'Dash item'],
-    ['1.', 'number', 'Numbered item'],
-    ['[]', 'todo', 'Task item'],
-    ['[ ]', 'todo', 'Spaced task'],
-    ['#', 'heading1', 'Heading one'],
-    ['##', 'heading2', 'Heading two'],
-    ['###', 'heading3', 'Heading three'],
-    ['"', 'quote', 'Quoted text'],
-    ['>', 'toggle', 'Disclosure'],
-    ['```', 'code', '* and **bold** are literal'],
-  ];
+  const shortcuts = shortcutExamples;
   const expected = repeatTap ? [
     ['-', 'bullet', 'First item'],
     ['-', 'bullet', 'Second item'],
