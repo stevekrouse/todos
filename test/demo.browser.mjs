@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium, devices, expect } from 'playwright/test';
+import { checkMarkdownContexts } from './markdown-contexts.browser.mjs';
 import { checkMarkdownShortcuts } from './markdown-shortcuts.browser.mjs';
 import { checkNestedPages } from './nested-pages.browser.mjs';
 
@@ -125,6 +126,7 @@ try {
   await waitForSync(second, freshTitle);
   assert.equal(await second.getByRole('button', { name: offlineTitle, exact: true }).count(), 0);
   assert.ok(!(await snapshot(second)).some(card => card.title === offlineTitle));
+  await checkMarkdownContexts(browser, url);
   assert.deepEqual(errors, []);
   console.log('Passed desktop, mobile, isolated workspaces, reload, deep links, and offline sync.');
 } catch (err) {
