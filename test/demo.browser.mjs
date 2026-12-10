@@ -4,6 +4,7 @@ import { chromium, devices, expect } from 'playwright/test';
 import { checkMarkdownContexts } from './markdown-contexts.browser.mjs';
 import { checkMarkdownShortcuts } from './markdown-shortcuts.browser.mjs';
 import { checkNestedPages } from './nested-pages.browser.mjs';
+import { checkPublicRowRoundtrip } from './row-roundtrip.browser.mjs';
 
 // Run against your own local or public demo. All writes use fresh anonymous browsers.
 const url = process.argv[2];
@@ -46,6 +47,7 @@ async function waitForSync(page, title) {
 }
 
 try {
+  await checkPublicRowRoundtrip(browser, url);
   await mkdir('test-results', { recursive: true });
   await Promise.all([first.goto(url), second.goto(url)]);
   await Promise.all([first, second].map(page =>
