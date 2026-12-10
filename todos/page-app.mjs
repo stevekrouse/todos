@@ -1306,10 +1306,14 @@ function key(id, e, f) {
     }
     return false;
   }
-  if (e.key === ' ' && f.cursor === f.end && !['code','page','divider','photo'].includes(b.type)) {
-    const marker = f.visible.slice(0, f.cursor);
+  if (e.key === ' ' && !e.altKey && !e.ctrlKey && !e.metaKey &&
+      f.isPlainText && f.cursor === f.end && f.end === f.visible.length &&
+      !['code','page','divider','photo'].includes(b.type)) {
+    // Persisted Markdown escapes literal markers (for example * becomes \*).
+    // Match the unmarked editor row, not its serialized storage representation.
+    const marker = f.visible;
     const type = Object.hasOwn(blockMenu.shortcuts, marker) && blockMenu.shortcuts[marker];
-    if (type && b.text === marker && conversionFor(b, type, {clear:true}).allowed) {
+    if (type && type !== b.type && conversionFor(b, type, {clear:true}).allowed) {
       e.preventDefault();
       bodyEditor.replaceInline(id, 0, f.cursor, []);
       convert(id, type, false);

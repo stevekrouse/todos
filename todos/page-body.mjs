@@ -558,6 +558,12 @@ export function createPageBody(element, options) {
       get visible() {
         return textOf(node);
       },
+      get isPlainText() {
+        if (view.state.storedMarks?.length) return false;
+        let plain = true;
+        node.forEach(child => { if (!child.isText || child.marks.length) plain = false; });
+        return plain;
+      },
       get cursor() {
         return cursor();
       },
