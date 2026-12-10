@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import {devices} from 'playwright/test';
-import {checkRowRoundtrip} from './fixtures/row-roundtrip-contract.mjs';
 
 export async function withPublicRowWorkspace(browser, url, observe) {
   const origin = new URL(url).origin;
@@ -45,6 +44,7 @@ export async function withPublicRowWorkspace(browser, url, observe) {
 }
 
 export async function checkPublicRowRoundtrip(browser, url) {
+  const {checkRowRoundtrip}=await import('./fixtures/row-roundtrip-contract.mjs');
   const count=await withPublicRowWorkspace(browser, url, checkRowRoundtrip);
   console.log(`Passed ${count} historical projections on the public Worker, typed save and cold browser reopen.`);
   return count;
