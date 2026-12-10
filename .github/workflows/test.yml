@@ -59,13 +59,13 @@ jobs:
           worker_pid=$!
           trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 35 --retry-delay 1 --retry-all-errors --max-time 4 --output /dev/null http://localhost:8787/todos/
-          npm run test:browser -- http://localhost:8787 --separate-retained-replay
           driver=.contract-authority
           if ! test -f "$driver/scripts/check-editor-contracts.mjs"; then
             test "$AUTHORITY_SHA" = a9c75072c55e7da4b1d57f2150139ca77d4393be
             driver=.
           fi
           node "$driver/scripts/check-editor-contracts.mjs" "$PWD" "$PWD/.contract-authority" http://127.0.0.1:8787 test-results/retained-editor.json
+          npm run test:browser -- http://localhost:8787 --separate-retained-replay
       - uses: actions/upload-artifact@v4
         if: always()
         with:
